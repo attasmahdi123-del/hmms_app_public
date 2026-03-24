@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit User' if user else 'New User' }}{% endblock %}
+{% block breadcrumb %}{{ 'Edit User' if user else 'New User' }}{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+    <div>
+        <h1 class="page-title">{{ 'Edit User' if user else 'New User' }}</h1>
+        <p class="page-sub">Manage team access and permissions</p>
+    </div>
+    <a href="{{ url_for('users') }}" class="btn btn-ghost">Back</a>
+</div>
+
+<div class="form-card">
+    <form method="POST">
+        <div class="form-grid-2">
+            <div class="field">
+                <label>Full Name</label>
+                <input type="text" name="name" required value="{{ user.name if user else '' }}">
+            </div>
+            <div class="field">
+                <label>Email</label>
+                <input type="email" name="email" required value="{{ user.email if user else '' }}">
+            </div>
+        </div>
+        <div class="form-grid-2">
+            <div class="field">
+                <label>Role</label>
+                <select name="role" class="filter-select full" required>
+                    {% for role in ['Admin', 'SalesAgent', 'Accountant', 'Manager'] %}
+                    <option value="{{ role }}" {% if user and user.role == role %}selected{% endif %}>{{ role }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="field">
+                <label>{{ 'Reset Password' if user else 'Password' }}</label>
+                <input type="password" name="password" {% if not user %}required{% endif %} placeholder="{{ 'Leave blank to keep current password' if user else 'Choose a password' }}">
+            </div>
+        </div>
+        <label class="checkbox-line">
+            <input type="checkbox" name="is_active" value="1" {% if not user or user.is_active %}checked{% endif %}>
+            <span>User can sign in</span>
+        </label>
+        <div class="form-actions">
+            <a href="{{ url_for('users') }}" class="btn btn-ghost">Cancel</a>
+            <button type="submit" class="btn btn-primary">{{ 'Save Changes' if user else 'Create User' }}</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

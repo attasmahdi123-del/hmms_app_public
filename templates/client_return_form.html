@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}New Client Return{% endblock %}
+{% block breadcrumb %}New Client Return{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+    <div><h1 class="page-title">New Client Return</h1></div>
+    <a href="{{ url_for('client_returns') }}" class="btn btn-ghost">Back</a>
+</div>
+
+<div class="form-card wide">
+    <form method="GET" class="filter-form" style="margin-bottom: 1rem;">
+        <select name="order_id" class="filter-select" required>
+            <option value="">Select an order</option>
+            {% for order in orders %}
+            <option value="{{ order.order_id }}" {% if selected_order and selected_order.order_id == order.order_id %}selected{% endif %}>
+                {{ order.reference }} — {{ order.quotation.client.name }}
+            </option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-secondary">Load Order</button>
+    </form>
+
+    {% if selected_order %}
+    <form method="POST">
+        <input type="hidden" name="order_id" value="{{ selected_order.order_id }}">
+        <div class="field">
+            <label>General Reason</label>
+            <textarea name="general_reason" rows="2" placeholder="Optional general return reason"></textarea>
+        </div>
+
+        <div id="returnLines">
+            <div class="form-grid-3 return-line">
+                <div class="field">
+                    <label>Product</label>
+                    <select name="product_id[]" class="filter-select full" required>
+                        <option value="">Select a product</option>
+                        {% for line in selected_order.quotation.lines %}
+                        <option value="{{ line.product_id }}">{{ line.product.name }} (sold {{ line.quantity }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Quantity</label>
+                    <input type="number" name="quantity[]" min="1" required>
+                </div>
+                <div class="field">
+                    <label>Reason</label>
+                    <input type="text" name="reason[]" placeholder="Damaged, wrong item...">
+                </div>
+            </div>
+        </div>
+
+        <div class="btn-group" style="margin-bottom: 1rem;">
+            <button type="button" class="btn btn-secondary" onclick="addClientReturnLine()">Add Line</button>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Create Return</button>
+        </div>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if selected_order %}
+<script>
+function addClientReturnLine() {
+    const container = document.getElementById('returnLines');
+    const first = container.querySelector('.return-line');
+    const clone = first.cloneNode(true);
+    clone.querySelectorAll('input').forEach((input) => { input.value = ''; });
+    clone.querySelectorAll('select').forEach((select) => { select.selectedIndex = 0; });
+    container.appendChild(clone);
+}
+</script>
+{% endif %}
+{% endblock %}

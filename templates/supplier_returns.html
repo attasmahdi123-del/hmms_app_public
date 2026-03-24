@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Supplier Returns{% endblock %}
+{% block breadcrumb %}Supplier Returns{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+    <div>
+        <h1 class="page-title">Supplier Returns</h1>
+        <p class="page-sub">{{ returns|length }} return{{ 's' if returns|length != 1 }}</p>
+    </div>
+    <a href="{{ url_for('supplier_return_new') }}" class="btn btn-primary">New Supplier Return</a>
+</div>
+
+<div class="panel">
+    <table class="data-table">
+        <thead><tr><th>Reference</th><th>Supplier</th><th>Purchase Order</th><th>Total</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for item in returns %}
+        <tr onclick="window.location='{{ url_for('supplier_return_detail', rid=item.return_id) }}'" style="cursor:pointer">
+            <td class="mono">{{ item.reference }}</td>
+            <td>{{ item.supplier.name }}</td>
+            <td>{{ item.purchase_order.reference }}</td>
+            <td>{{ "{:,.0f}".format(item.total_amount) }} MAD</td>
+            <td><span class="badge badge-{{ item.status.lower() }}">{{ item.status }}</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="empty-row">No supplier returns yet</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>{{ reference }} PDF</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 14mm;
+        }
+
+        :root {
+            color-scheme: dark;
+            --bg: #07111f;
+            --panel: #0d1728;
+            --panel-soft: #101d31;
+            --line: #1d2a42;
+            --text: #e8eefc;
+            --muted: #9aa8c0;
+            --accent: #2f7cf6;
+            --accent-soft: rgba(47, 124, 246, 0.16);
+            --success: #1fc98b;
+            --success-soft: rgba(31, 201, 139, 0.16);
+            --danger: #f15b77;
+            --danger-soft: rgba(241, 91, 119, 0.16);
+            --warning: #f6a329;
+            --warning-soft: rgba(246, 163, 41, 0.16);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: radial-gradient(circle at top left, #112849 0%, var(--bg) 45%, #050c17 100%);
+            color: var(--text);
+        }
+
+        .page {
+            min-height: 100vh;
+            padding: 18px;
+        }
+
+        .doc-shell {
+            background: linear-gradient(180deg, rgba(15, 27, 46, 0.98), rgba(10, 19, 34, 0.98));
+            border: 1px solid rgba(126, 154, 199, 0.14);
+            border-radius: 22px;
+            padding: 30px 34px;
+            box-shadow: 0 28px 60px rgba(0, 0, 0, 0.28);
+        }
+
+        .header {
+            display: table;
+            width: 100%;
+            margin-bottom: 28px;
+        }
+
+        .header-left,
+        .header-right {
+            display: table-cell;
+            vertical-align: top;
+        }
+
+        .header-right {
+            text-align: right;
+        }
+
+        .brand {
+            font-size: 31px;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+        }
+
+        .brand-dot {
+            color: var(--accent);
+            margin-right: 8px;
+        }
+
+        .ref {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 14px;
+            letter-spacing: -0.03em;
+        }
+
+        .meta {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .stamp {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 10px 18px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            border: 2px solid currentColor;
+            transform: rotate(2deg);
+        }
+
+        .stamp-paid,
+        .stamp-completed,
+        .stamp-approved,
+        .stamp-validated,
+        .stamp-confirmed,
+        .stamp-done,
+        .stamp-credited,
+        .stamp-refunded {
+            color: var(--success);
+            background: var(--success-soft);
+        }
+
+        .stamp-cancelled,
+        .stamp-expired,
+        .stamp-overdue {
+            color: var(--danger);
+            background: var(--danger-soft);
+        }
+
+        .stamp-draft,
+        .stamp-unpaid,
+        .stamp-pending-approval,
+        .stamp-in-progress,
+        .stamp-received,
+        .stamp-stockupdated {
+            color: var(--warning);
+            background: var(--warning-soft);
+        }
+
+        .divider {
+            border-top: 1px solid var(--line);
+            margin: 26px 0 28px;
+        }
+
+        .parties {
+            display: table;
+            width: 100%;
+            margin-bottom: 28px;
+        }
+
+        .party {
+            display: table-cell;
+            width: 50%;
+            vertical-align: top;
+            padding-right: 18px;
+        }
+
+        .party-label {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .party-name {
+            font-size: 16px;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .party-line {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.75;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            overflow: hidden;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        thead th {
+            background: var(--panel-soft);
+            color: var(--muted);
+            text-align: left;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        tbody td {
+            padding: 16px;
+            border-bottom: 1px solid rgba(157, 174, 205, 0.08);
+            font-size: 15px;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .numeric {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .summary {
+            margin-top: 18px;
+            border-top: 1px solid var(--line);
+            padding-top: 12px;
+        }
+
+        .summary-row {
+            display: table;
+            width: 100%;
+            padding: 10px 0;
+            color: var(--muted);
+            font-size: 15px;
+        }
+
+        .summary-row strong {
+            color: var(--text);
+        }
+
+        .summary-label,
+        .summary-value {
+            display: table-cell;
+            width: 50%;
+        }
+
+        .summary-value {
+            text-align: right;
+        }
+
+        .summary-row.total {
+            font-size: 17px;
+            font-weight: 800;
+            padding-top: 16px;
+            color: var(--text);
+        }
+
+        .summary-row.total .summary-value {
+            font-size: 19px;
+        }
+
+        .footer-note {
+            margin-top: 28px;
+            color: var(--muted);
+            font-size: 12px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <div class="doc-shell">
+            <div class="header">
+                <div class="header-left">
+                    <div class="brand"><span class="brand-dot">◈</span>HMMS</div>
+                </div>
+                <div class="header-right">
+                    <div class="ref">{{ reference }}</div>
+                    <div class="meta">
+                        <div>{{ issued_label or 'Issued' }}: {{ issued_value or 'N/A' }}</div>
+                        {% if due_value %}
+                            <div>Due: {{ due_value }}</div>
+                        {% endif %}
+                    </div>
+                    {% if status %}
+                        <div class="stamp stamp-{{ status|lower|replace(' ', '-')|replace('_', '-') }}">{{ status }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="parties">
+                <div class="party">
+                    <div class="party-label">{{ left_title }}</div>
+                    <div class="party-name">{{ left_name }}</div>
+                    {% for line in left_lines %}
+                        <div class="party-line">{{ line }}</div>
+                    {% endfor %}
+                </div>
+                <div class="party">
+                    <div class="party-label">{{ right_title }}</div>
+                    <div class="party-name">{{ right_name }}</div>
+                    {% for line in right_lines %}
+                        <div class="party-line">{{ line }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        {% for header in table_headers %}
+                            <th class="{{ 'numeric' if loop.index0 > 0 else '' }}">{{ header }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in table_rows %}
+                        <tr>
+                            {% for cell in row %}
+                                <td class="{{ 'numeric' if loop.index0 > 0 else '' }}">{{ cell }}</td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="summary">
+                {% for item in summary_rows %}
+                    <div class="summary-row {{ 'total' if item.is_total else '' }}">
+                        <div class="summary-label"><strong>{{ item.label }}</strong></div>
+                        <div class="summary-value"><strong>{{ item.value }}</strong></div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="footer-note">Generated by HMMS</div>
+        </div>
+    </div>
+</body>
+</html>

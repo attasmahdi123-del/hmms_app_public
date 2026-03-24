@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Orders{% endblock %}
+{% block breadcrumb %}Orders{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+    <div><h1 class="page-title">Orders</h1><p class="page-sub">{{ orders|length }} order{{ 's' if orders|length != 1 }}</p></div>
+</div>
+
+<div class="filter-bar">
+    <form method="GET" class="filter-form">
+        <div class="search-wrap">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="text" name="q" value="{{ search }}" placeholder="Search by reference…" class="search-input">
+        </div>
+        <select name="status" class="filter-select">
+            <option value="">All statuses</option>
+            {% for s in ['In Progress','Done','Cancelled'] %}
+            <option value="{{ s }}" {% if selected_status == s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-secondary">Filter</button>
+        {% if search or selected_status %}<a href="{{ url_for('orders') }}" class="btn btn-ghost">Clear</a>{% endif %}
+    </form>
+</div>
+
+<div class="panel">
+    <table class="data-table">
+        <thead><tr><th>Reference</th><th>Quotation</th><th>Date</th><th>Total</th><th>Status</th><th>Invoice</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for o in orders %}
+        <tr>
+            <td><a href="{{ url_for('order_detail', oid=o.order_id) }}" class="table-link mono">{{ o.reference }}</a></td>
+            <td><a href="{{ url_for('quotation_detail', qid=o.quotation_id) }}" class="table-link mono">{{ o.quotation.reference }}</a></td>
+            <td>{{ o.created_at.strftime('%b %d, %Y') }}</td>
+            <td><strong>{{ "{:,.0f}".format(o.total) }} MAD</strong></td>
+            <td><span class="badge badge-{{ o.status.lower().replace(' ','-') }}">{{ o.status }}</span></td>
+            <td>{% if o.invoice %}<a href="{{ url_for('invoice_detail', iid=o.invoice.invoice_id) }}" class="table-link mono">{{ o.invoice.reference }}</a>{% else %}<span class="text-muted">—</span>{% endif %}</td>
+            <td><a href="{{ url_for('order_detail', oid=o.order_id) }}" class="btn btn-xs">View</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="empty-row">No orders found</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Promo Codes{% endblock %}
+{% block breadcrumb %}Promo Codes{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+    <div>
+        <h1 class="page-title">Promo Codes</h1>
+        <p class="page-sub">{{ promo_codes|length }} active campaign{{ 's' if promo_codes|length != 1 }}</p>
+    </div>
+    <a href="{{ url_for('promo_code_new') }}" class="btn btn-primary">New Promo Code</a>
+</div>
+
+<div class="filter-bar">
+    <form method="GET" class="filter-form">
+        <select name="status" class="filter-select">
+            <option value="">All statuses</option>
+            {% for status in ['Active', 'Used', 'Expired', 'Inactive'] %}
+            <option value="{{ status }}" {% if selected_status == status %}selected{% endif %}>{{ status }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-secondary">Filter</button>
+        {% if selected_status %}<a href="{{ url_for('promo_codes') }}" class="btn btn-ghost">Clear</a>{% endif %}
+    </form>
+</div>
+
+<div class="panel">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>Discount</th>
+                <th>Status</th>
+                <th>Usage</th>
+                <th>Expiry</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for promo in promo_codes %}
+        <tr>
+            <td><span class="mono">{{ promo.code }}</span></td>
+            <td>{{ promo.discount_percent|round(0)|int }}%</td>
+            <td><span class="badge badge-{{ promo.status.lower() }}">{{ promo.status }}</span></td>
+            <td>{{ promo.usage_count }} / {{ promo.usage_limit }}</td>
+            <td>{{ promo.expiry_date.strftime('%b %d, %Y') if promo.expiry_date else 'No expiry' }}</td>
+            <td>
+                <div class="btn-group">
+                    <a href="{{ url_for('promo_code_edit', pid=promo.promo_id) }}" class="btn btn-xs">Edit</a>
+                    <form method="POST" action="{{ url_for('promo_code_toggle', pid=promo.promo_id) }}">
+                        <button type="submit" class="btn btn-xs btn-secondary">
+                            {{ 'Deactivate' if promo.status == 'Active' else 'Activate' }}
+                        </button>
+                    </form>
+                </div>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="empty-row">No promo codes found</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

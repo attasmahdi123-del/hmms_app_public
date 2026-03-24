@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Users{% endblock %}
+{% block breadcrumb %}Users{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+    <div>
+        <h1 class="page-title">Users</h1>
+        <p class="page-sub">{{ users|length }} team member{{ 's' if users|length != 1 }}</p>
+    </div>
+    <a href="{{ url_for('user_new') }}" class="btn btn-primary">New User</a>
+</div>
+
+<div class="filter-bar">
+    <form method="GET" class="filter-form">
+        <div class="search-wrap">
+            <input type="text" name="q" value="{{ search }}" placeholder="Search by name or email" class="search-input">
+        </div>
+        <select name="role" class="filter-select">
+            <option value="">All roles</option>
+            {% for role in ['Admin', 'SalesAgent', 'Accountant', 'Manager'] %}
+            <option value="{{ role }}" {% if selected_role == role %}selected{% endif %}>{{ role }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-secondary">Filter</button>
+        {% if search or selected_role %}<a href="{{ url_for('users') }}" class="btn btn-ghost">Clear</a>{% endif %}
+    </form>
+</div>
+
+<div class="panel">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Access</th>
+                <th>Last Login</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for user in users %}
+        <tr>
+            <td>{{ user.name }}</td>
+            <td>{{ user.email }}</td>
+            <td><span class="badge badge-draft">{{ user.role }}</span></td>
+            <td><span class="badge badge-{{ 'paid' if user.is_active else 'cancelled' }}">{{ 'Active' if user.is_active else 'Inactive' }}</span></td>
+            <td><span class="badge badge-{{ 'approved' if not user.is_blocked else 'overdue' }}">{{ 'Open' if not user.is_blocked else 'Blocked' }}</span></td>
+            <td>{{ user.last_login_at.strftime('%b %d, %Y %H:%M') if user.last_login_at else 'Never' }}</td>
+            <td>
+                <div class="btn-group">
+                    <a href="{{ url_for('user_edit', uid=user.user_id) }}" class="btn btn-xs">Edit</a>
+                    <form method="POST" action="{{ url_for('user_toggle_block', uid=user.user_id) }}">
+                        <button type="submit" class="btn btn-xs {{ 'btn-danger' if not user.is_blocked else 'btn-secondary' }}">
+                            {{ 'Block' if not user.is_blocked else 'Unblock' }}
+                        </button>
+                    </form>
+                    <form method="POST" action="{{ url_for('user_toggle_active', uid=user.user_id) }}">
+                        <button type="submit" class="btn btn-xs btn-ghost">
+                            {{ 'Deactivate' if user.is_active else 'Activate' }}
+                        </button>
+                    </form>
+                </div>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="empty-row">No users found</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

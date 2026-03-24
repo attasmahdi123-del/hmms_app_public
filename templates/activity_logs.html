@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Activity Log{% endblock %}
+{% block breadcrumb %}Activity Log{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+    <div>
+        <h1 class="page-title">Activity Log</h1>
+        <p class="page-sub">Recent application events across users and modules.</p>
+    </div>
+</div>
+
+<div class="filter-bar">
+    <form method="GET" class="filter-form">
+        <select name="entity" class="filter-select">
+            <option value="">All entities</option>
+            {% for entity in ['user', 'promo', 'quotation', 'order', 'invoice', 'purchase_order', 'supplier_invoice', 'stock', 'target'] %}
+            <option value="{{ entity }}" {% if selected_entity == entity %}selected{% endif %}>{{ entity|replace('_', ' ')|title }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-secondary">Filter</button>
+    </form>
+</div>
+
+<div class="panel">
+    <table class="data-table">
+        <thead><tr><th>Date</th><th>User</th><th>Action</th><th>Entity</th><th>Reference</th><th>Details</th></tr></thead>
+        <tbody>
+        {% for log in logs %}
+        <tr>
+            <td>{{ log.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td>{{ log.user.name if log.user else 'System' }}</td>
+            <td>{{ log.action }}</td>
+            <td>{{ log.entity_type|replace('_', ' ')|title }}</td>
+            <td class="mono">{{ log.entity_reference or '—' }}</td>
+            <td>{{ log.details or '—' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="empty-row">No activity recorded yet</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

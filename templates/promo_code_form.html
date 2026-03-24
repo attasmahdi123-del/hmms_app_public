@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit Promo Code' if promo_code else 'New Promo Code' }}{% endblock %}
+{% block breadcrumb %}{{ 'Edit Promo Code' if promo_code else 'New Promo Code' }}{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+    <div>
+        <h1 class="page-title">{{ 'Edit Promo Code' if promo_code else 'New Promo Code' }}</h1>
+        <p class="page-sub">Create discount rules for quotations and campaigns</p>
+    </div>
+    <a href="{{ url_for('promo_codes') }}" class="btn btn-ghost">Back</a>
+</div>
+
+<div class="form-card">
+    <form method="POST">
+        <div class="form-grid-2">
+            <div class="field">
+                <label>Code</label>
+                <input type="text" name="code" required value="{{ promo_code.code if promo_code else '' }}" placeholder="SPRING25">
+            </div>
+            <div class="field">
+                <label>Discount Percent</label>
+                <input type="number" name="discount_percent" min="0" max="100" step="0.01" required value="{{ promo_code.discount_percent if promo_code else 10 }}">
+            </div>
+        </div>
+        <div class="form-grid-2">
+            <div class="field">
+                <label>Expiry Date</label>
+                <input type="date" name="expiry_date" value="{{ promo_code.expiry_date.strftime('%Y-%m-%d') if promo_code and promo_code.expiry_date else '' }}">
+            </div>
+            <div class="field">
+                <label>Usage Limit</label>
+                <input type="number" name="usage_limit" min="1" required value="{{ promo_code.usage_limit if promo_code else 10 }}">
+            </div>
+        </div>
+        <div class="field">
+            <label>Status</label>
+            <select name="status" class="filter-select full">
+                {% for status in ['Active', 'Inactive'] %}
+                <option value="{{ status }}" {% if promo_code and promo_code.status == status %}selected{% endif %}>{{ status }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        {% if promo_code %}
+        <div class="summary-inline">Current usage: {{ promo_code.usage_count }} / {{ promo_code.usage_limit }}</div>
+        {% endif %}
+        <div class="form-actions">
+            <a href="{{ url_for('promo_codes') }}" class="btn btn-ghost">Cancel</a>
+            <button type="submit" class="btn btn-primary">{{ 'Save Changes' if promo_code else 'Create Promo Code' }}</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

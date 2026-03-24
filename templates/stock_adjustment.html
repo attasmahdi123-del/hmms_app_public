@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Manual Stock Adjustment{% endblock %}
+{% block breadcrumb %}Manual Stock Adjustment{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+    <div>
+        <h1 class="page-title">Manual Stock Adjustment</h1>
+        <p class="page-sub">Record an adjustment movement with quantity and reason.</p>
+    </div>
+    <a href="{{ url_for('stock_movements') }}" class="btn btn-ghost">Back to Stock History</a>
+</div>
+
+<div class="form-card">
+    <form method="POST">
+        <div class="form-grid-2">
+            <div class="field">
+                <label>Product</label>
+                <select name="product_id" class="filter-select full" required>
+                    <option value="">Select product</option>
+                    {% for product in products %}
+                    <option value="{{ product.product_id }}">{{ product.name }} ({{ product.stock }} in stock)</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="field">
+                <label>Quantity Delta</label>
+                <input type="number" name="quantity" step="1" required placeholder="Use negative values to reduce stock">
+            </div>
+        </div>
+        <div class="field">
+            <label>Reason</label>
+            <input type="text" name="reason" required placeholder="Inventory correction, damaged stock, initial import...">
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save Adjustment</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

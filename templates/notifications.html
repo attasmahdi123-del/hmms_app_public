@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Notifications{% endblock %}
+{% block breadcrumb %}Notifications{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+    <div>
+        <h1 class="page-title">Notifications</h1>
+        <p class="page-sub">{{ notifications|length }} notification{{ 's' if notifications|length != 1 }}</p>
+    </div>
+    <form method="POST" action="{{ url_for('notifications_mark_all_read') }}">
+        <button type="submit" class="btn btn-secondary">Mark All as Read</button>
+    </form>
+</div>
+
+<div class="filter-bar">
+    <form method="GET" class="filter-form">
+        <select name="status" class="filter-select">
+            <option value="">All statuses</option>
+            {% for status in ['Unread', 'Read'] %}
+            <option value="{{ status }}" {% if selected_status == status %}selected{% endif %}>{{ status }}</option>
+            {% endfor %}
+        </select>
+        <select name="type" class="filter-select">
+            <option value="">All types</option>
+            {% for kind in ['stock', 'invoice', 'order', 'return', 'system'] %}
+            <option value="{{ kind }}" {% if selected_type == kind %}selected{% endif %}>{{ kind|title }}</option>
+            {% endfor %}
+        </select>
+        <input type="date" name="date_from" value="{{ date_from }}" class="filter-select">
+        <input type="date" name="date_to" value="{{ date_to }}" class="filter-select">
+        <button type="submit" class="btn btn-secondary">Filter</button>
+    </form>
+</div>
+
+<div class="panel">
+    <table class="data-table">
+        <thead><tr><th>Message</th><th>Type</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
+        <tbody>
+        {% for item in notifications %}
+        <tr>
+            <td>{{ item.message }}</td>
+            <td><span class="badge badge-{{ item.notification_type }}">{{ item.notification_type|title }}</span></td>
+            <td><span class="badge badge-{{ item.status.lower() }}">{{ item.status }}</span></td>
+            <td>{{ item.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td>
+                {% if item.status == 'Unread' %}
+                <form method="POST" action="{{ url_for('notification_mark_read', nid=item.notification_id) }}">
+                    <button type="submit" class="btn btn-xs btn-primary">Open / Read</button>
+                </form>
+                {% else %}
+                <span class="text-muted">{{ item.read_at.strftime('%Y-%m-%d %H:%M') if item.read_at else 'Read' }}</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="empty-row">No notifications found</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

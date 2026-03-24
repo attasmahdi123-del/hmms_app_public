@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}{{ po.reference }}{% endblock %}
+{% block breadcrumb %}{{ po.reference }}{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+    <div>
+        <h1 class="page-title mono">{{ po.reference }}</h1>
+        <p class="page-sub">{{ po.supplier.name }} · {{ po.created_at.strftime('%B %d, %Y') }}</p>
+    </div>
+    <div class="btn-group">
+        <a href="{{ url_for('purchase_order_pdf', poid=po.po_id) }}" class="btn btn-secondary">Export PDF</a>
+        {% if po.can_send() %}
+        <form method="POST" action="{{ url_for('purchase_order_confirm', poid=po.po_id) }}">
+            <button type="submit" class="btn btn-primary">Send to Supplier</button>
+        </form>
+        {% endif %}
+        {% if po.can_cancel() %}
+        <form method="POST" action="{{ url_for('purchase_order_cancel', poid=po.po_id) }}">
+            <button type="submit" class="btn btn-danger" onclick="return confirm('Cancel this order?')">Cancel</button>
+        </form>
+        {% endif %}
+        {% if po.can_supplier_confirm() %}
+        <form method="POST" action="{{ url_for('purchase_order_supplier_confirm', poid=po.po_id) }}">
+            <button type="submit" class="btn btn-primary">Supplier Confirms</button>
+        </form>
+        <form method="POST" action="{{ url_for('purchase_order_supplier_reject', poid=po.po_id) }}">
+            <button type="submit" class="btn btn-danger" onclick="return confirm('Mark this purchase order as refused by supplier?')">Supplier Refuses</button>
+        </form>
+        {% endif %}
+        {% if po.can_receive() %}
+        <form method="POST" action="{{ url_for('purchase_order_receive', poid=po.po_id) }}">
+            <button type="submit" class="btn btn-primary">Mark as Received</button>
+        </form>
+        {% endif %}
+        {% if po.can_generate_supplier_invoice() %}
+        <form method="POST" action="{{ url_for('purchase_order_to_invoice', poid=po.po_id) }}">
+            <button type="submit" class="btn btn-primary">Generate Supplier Invoice</button>
+        </form>
+        {% elif po.supplier_invoice %}
+        <a href="{{ url_for('supplier_invoice_detail', siid=po.supplier_invoice.sinv_id) }}" class="btn btn-secondary">View Invoice</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="status-bar">
+    {% for s in ['Draft', 'Sent', 'Confirmed', 'Received', 'Cancelled'] %}
+    <div class="status-step
+        {% if po.status == s %}current
+        {% elif po.status == 'Sent' and s == 'Draft' %}done
+        {% elif po.status == 'Confirmed' and s in ['Draft', 'Sent'] %}done
+        {% elif po.status == 'Received' and s != 'Received' and s != 'Cancelled' %}done
+        {% elif po.status == 'Cancelled' and s in ['Draft', 'Sent'] %}done
+        {% endif %}">{{ s }}
+    </div>
+    {% endfor %}
+</div>
+
+<div class="detail-grid">
+    <div class="panel">
+        <div class="panel-header"><h3>Order Info</h3></div>
+        <div class="info-list">
+            <div class="info-row"><span class="info-label">Reference</span><span class="mono">{{ po.reference }}</span></div>
+            <div class="info-row"><span class="info-label">Supplier</span><a href="{{ url_for('supplier_detail', sid=po.supplier_id) }}" class="table-link">{{ po.supplier.name }}</a></div>
+            <div class="info-row"><span class="info-label">Status</span><span class="badge badge-{{ po.status.lower().replace(' ','-') }}">{{ po.status }}</span></div>
+            <div class="info-row"><span class="info-label">Total</span><strong>{{ "{:,.0f}".format(po.total) }} MAD</strong></div>
+            <div class="info-row"><span class="info-label">Created</span><span>{{ po.created_at.strftime('%B %d, %Y') }}</span></div>
+            {% if po.notes %}<div class="info-row"><span class="info-label">Notes</span><span>{{ po.notes }}</span></div>{% endif %}
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header"><h3>Order Lines</h3></div>
+        <table class="data-table">
+            <thead><tr><th>Product</th><th>Qty</th><th>Unit Price</th><th>Subtotal</th></tr></thead>
+            <tbody>
+            {% for line in po.lines %}
+            <tr>
+                <td>{{ line.product.name }}</td>
+                <td>{{ line.quantity }}</td>
+                <td>{{ "{:,.0f}".format(line.unit_price) }} MAD</td>
+                <td><strong>{{ "{:,.0f}".format(line.subtotal) }} MAD</strong></td>
+            </tr>
+            {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr class="total-row">
+                    <td colspan="3"><strong>Total</strong></td>
+                    <td><strong>{{ "{:,.0f}".format(po.total) }} MAD</strong></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+{% endblock %}

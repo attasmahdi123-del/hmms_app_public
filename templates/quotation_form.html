@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+{% block title %}New Quotation{% endblock %}
+{% block breadcrumb %}New Quotation{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+    <div><h1 class="page-title">New Quotation</h1></div>
+    <a href="{{ url_for('quotations') }}" class="btn btn-ghost">Back</a>
+</div>
+
+<div class="form-card wide">
+    <form method="POST" id="quoteForm">
+        <div class="form-grid-2">
+            <div class="field">
+                <label>Client <span class="req">*</span></label>
+                <select name="client_id" required class="filter-select full">
+                    <option value="">Select client</option>
+                    {% for c in clients %}
+                    <option value="{{ c.client_id }}">{{ c.name }} - {{ c.company or c.email }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="field">
+                <label>Notes</label>
+                <input type="text" name="notes" placeholder="Internal notes">
+            </div>
+        </div>
+
+        <div class="form-grid-2">
+            <div class="field">
+                <label>Promo Code</label>
+                <select name="promo_code" id="promoCode" class="filter-select full" onchange="calcTotal()">
+                    <option value="">No promo code</option>
+                    {% for promo in promo_codes %}
+                    <option value="{{ promo.code }}" data-percent="{{ promo.discount_percent }}" {% if not promo.is_valid() %}disabled{% endif %}>
+                        {{ promo.code }} - {{ promo.discount_percent|round(0)|int }}% off{% if not promo.is_valid() %} (Unavailable){% endif %}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="field">
+                <label>Promo Notes</label>
+                <div class="summary-inline muted">The final discount is validated again when the quotation is saved.</div>
+            </div>
+        </div>
+
+        <div class="lines-section">
+            <div class="lines-header">
+                <h3>Order Lines</h3>
+                <button type="button" class="btn btn-secondary" onclick="addLine()">+ Add Line</button>
+            </div>
+            <table class="data-table" id="linesTable">
+                <thead>
+                    <tr>
+                        <th style="width:40%">Product</th>
+                        <th style="width:15%">Qty</th>
+                        <th style="width:20%">Unit Price</th>
+                        <th style="width:20%">Subtotal</th>
+                        <th style="width:5%"></th>
+                    </tr>
+                </thead>
+                <tbody id="linesBody"></tbody>
+            </table>
+            <div class="quote-summary-card">
+                <div class="summary-line"><span>Subtotal</span><strong id="subtotalValue">0 MAD</strong></div>
+                <div class="summary-line"><span>Estimated VAT</span><strong id="taxValue">0 MAD</strong></div>
+                <div class="summary-line"><span>Promo Discount</span><strong id="discountValue">0 MAD</strong></div>
+                <div class="quote-total-row">
+                    <span>Total</span>
+                    <strong id="grandTotal">0 MAD</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a href="{{ url_for('quotations') }}" class="btn btn-ghost">Cancel</a>
+            <button type="submit" class="btn btn-primary">Create Quotation</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const products = {
+    {% for p in products %}
+    {{ p.product_id }}: { name: "{{ p.name }}", price: {{ p.price }}, stock: {{ p.stock }}, tax: {{ p.tax_rate or 0 }} },
+    {% endfor %}
+};
+let lineCount = 0;
+
+function addLine() {
+    lineCount++;
+    const tbody = document.getElementById('linesBody');
+    const tr = document.createElement('tr');
+    tr.id = `line_${lineCount}`;
+    tr.innerHTML = `
+        <td>
+            <select name="product_id[]" class="filter-select full" onchange="onProductChange(this, ${lineCount})" required>
+                <option value="">Select product</option>
+                ${Object.entries(products).map(([id, p]) => `<option value="${id}">${p.name}</option>`).join('')}
+            </select>
+        </td>
+        <td><input type="number" name="quantity[]" value="1" min="1" class="qty-input" oninput="calcLine(${lineCount})" id="qty_${lineCount}"></td>
+        <td><input type="number" name="unit_price[]" value="0" min="0" step="0.01" class="price-input" oninput="calcLine(${lineCount})" id="price_${lineCount}"></td>
+        <td><span id="sub_${lineCount}" class="subtotal-cell">0 MAD</span></td>
+        <td><button type="button" class="icon-btn danger" onclick="removeLine(${lineCount})">x</button></td>
+    `;
+    tbody.appendChild(tr);
+    calcTotal();
+}
+
+function onProductChange(sel, idx) {
+    const pid = sel.value;
+    if (pid && products[pid]) {
+        document.getElementById(`price_${idx}`).value = products[pid].price;
+        calcLine(idx);
+    }
+}
+
+function calcLine(idx) {
+    const qty = parseFloat(document.getElementById(`qty_${idx}`).value) || 0;
+    const price = parseFloat(document.getElementById(`price_${idx}`).value) || 0;
+    document.getElementById(`sub_${idx}`).textContent = (qty * price).toLocaleString() + ' MAD';
+    calcTotal();
+}
+
+function calcTotal() {
+    let subtotal = 0;
+    let tax = 0;
+    document.querySelectorAll('#linesBody tr').forEach(row => {
+        const idx = row.id.replace('line_', '');
+        const qty = parseFloat(document.getElementById(`qty_${idx}`)?.value) || 0;
+        const price = parseFloat(document.getElementById(`price_${idx}`)?.value) || 0;
+        const productId = row.querySelector('select[name="product_id[]"]')?.value;
+        const lineSubtotal = qty * price;
+        subtotal += lineSubtotal;
+        tax += lineSubtotal * ((products[productId]?.tax || 0) / 100);
+    });
+    const promoSelect = document.getElementById('promoCode');
+    const selectedPromo = promoSelect.options[promoSelect.selectedIndex];
+    const percent = parseFloat(selectedPromo?.dataset.percent || 0);
+    const discount = (subtotal + tax) * percent / 100;
+    const total = Math.max(0, subtotal + tax - discount);
+    document.getElementById('subtotalValue').textContent = subtotal.toLocaleString() + ' MAD';
+    document.getElementById('taxValue').textContent = tax.toLocaleString() + ' MAD';
+    document.getElementById('discountValue').textContent = discount.toLocaleString() + ' MAD';
+    document.getElementById('grandTotal').textContent = total.toLocaleString() + ' MAD';
+}
+
+function removeLine(idx) {
+    document.getElementById(`line_${idx}`)?.remove();
+    calcTotal();
+}
+
+addLine();
+</script>
+{% endblock %}

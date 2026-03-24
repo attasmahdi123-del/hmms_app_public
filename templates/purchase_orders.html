@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Purchase Orders{% endblock %}
+{% block breadcrumb %}Purchase Orders{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+    <div>
+        <h1 class="page-title">Purchase Orders</h1>
+        <p class="page-sub">{{ purchase_orders|length }} order{{ 's' if purchase_orders|length != 1 }}</p>
+    </div>
+    <a href="{{ url_for('purchase_order_new') }}" class="btn btn-primary">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New Purchase Order
+    </a>
+</div>
+
+<div class="filter-bar">
+    <form method="GET" class="filter-form">
+        <div class="search-wrap">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="text" name="q" value="{{ search }}" placeholder="Search by reference…" class="search-input">
+        </div>
+        <select name="status" class="filter-select">
+            <option value="">All statuses</option>
+            {% for s in ['Draft','Sent','Confirmed','Received','Cancelled'] %}
+            <option value="{{ s }}" {% if selected_status == s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-secondary">Filter</button>
+        {% if search or selected_status %}<a href="{{ url_for('purchase_orders') }}" class="btn btn-ghost">Clear</a>{% endif %}
+    </form>
+</div>
+
+<div class="panel">
+    <table class="data-table">
+        <thead><tr><th>Reference</th><th>Supplier</th><th>Date</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for po in purchase_orders %}
+        <tr>
+            <td><a href="{{ url_for('purchase_order_detail', poid=po.po_id) }}" class="table-link mono">{{ po.reference }}</a></td>
+            <td>{{ po.supplier.name }}</td>
+            <td>{{ po.created_at.strftime('%b %d, %Y') }}</td>
+            <td><strong>{{ "{:,.0f}".format(po.total) }} MAD</strong></td>
+            <td><span class="badge badge-{{ po.status.lower().replace(' ','-') }}">{{ po.status }}</span></td>
+            <td><a href="{{ url_for('purchase_order_detail', poid=po.po_id) }}" class="btn btn-xs">View</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="empty-row">No purchase orders found</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

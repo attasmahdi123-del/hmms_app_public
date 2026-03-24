@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if client else 'New' }} Client{% endblock %}
+{% block breadcrumb %}{{ 'Edit' if client else 'New' }} Client{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+    <div>
+        <h1 class="page-title">{{ 'Edit Client' if client else 'New Client' }}</h1>
+        <p class="page-sub">{% if client %}Editing {{ client.name }}{% else %}Fill in the details below{% endif %}</p>
+    </div>
+    <a href="{{ url_for('clients') }}" class="btn btn-ghost">← Back</a>
+</div>
+
+<div class="form-card">
+    <form method="POST">
+        <div class="form-grid-2">
+            <div class="field">
+                <label>Full Name <span class="req">*</span></label>
+                <input type="text" name="name" value="{{ client.name if client else '' }}" required placeholder="John Doe">
+            </div>
+            <div class="field">
+                <label>Email <span class="req">*</span></label>
+                <input type="email" name="email" value="{{ client.email if client else '' }}" required placeholder="john@company.com">
+            </div>
+            <div class="field">
+                <label>Phone</label>
+                <input type="text" name="phone" value="{{ client.phone if client else '' }}" placeholder="+212 6 00 00 00 00">
+            </div>
+            <div class="field">
+                <label>Company</label>
+                <input type="text" name="company" value="{{ client.company if client else '' }}" placeholder="Company name">
+            </div>
+        </div>
+        <div class="field">
+            <label>Address</label>
+            <textarea name="address" rows="2" placeholder="Street, City, Country">{{ client.address if client else '' }}</textarea>
+        </div>
+        <div class="form-actions">
+            <a href="{{ url_for('clients') }}" class="btn btn-ghost">Cancel</a>
+            <button type="submit" class="btn btn-primary">{{ 'Save Changes' if client else 'Create Client' }}</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

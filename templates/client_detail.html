@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}{{ client.name }}{% endblock %}
+{% block breadcrumb %}{{ client.name }}{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+    <div class="detail-hero-left">
+        <div class="detail-avatar" style="background: #3B82F6">{{ client.name[0].upper() }}</div>
+        <div>
+            <h1 class="page-title">{{ client.name }}</h1>
+            <p class="page-sub">{{ client.company or 'Individual' }}</p>
+        </div>
+    </div>
+    <div class="btn-group">
+        <a href="{{ url_for('client_edit', cid=client.client_id) }}" class="btn btn-secondary">Edit</a>
+        <a href="{{ url_for('quotation_new') }}" class="btn btn-primary">New Quotation</a>
+    </div>
+</div>
+
+<div class="detail-grid">
+    <div class="panel">
+        <div class="panel-header"><h3>Contact Info</h3></div>
+        <div class="info-list">
+            <div class="info-row"><span class="info-label">Email</span><span>{{ client.email }}</span></div>
+            <div class="info-row"><span class="info-label">Phone</span><span>{{ client.phone or '—' }}</span></div>
+            <div class="info-row"><span class="info-label">Company</span><span>{{ client.company or '—' }}</span></div>
+            <div class="info-row"><span class="info-label">Address</span><span>{{ client.address or '—' }}</span></div>
+            <div class="info-row"><span class="info-label">Since</span><span>{{ client.created_at.strftime('%b %d, %Y') }}</span></div>
+        </div>
+    </div>
+    <div class="panel">
+        <div class="panel-header"><h3>Quotations ({{ client.quotations|length }})</h3></div>
+        <table class="data-table">
+            <thead><tr><th>Ref</th><th>Total</th><th>Status</th></tr></thead>
+            <tbody>
+            {% for q in client.quotations %}
+            <tr onclick="window.location='{{ url_for('quotation_detail', qid=q.quotation_id) }}'" style="cursor:pointer">
+                <td class="mono">{{ q.reference }}</td>
+                <td>{{ "{:,.0f}".format(q.total) }} MAD</td>
+                <td><span class="badge badge-{{ q.status.lower() }}">{{ q.status }}</span></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3" class="empty-row">No quotations</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

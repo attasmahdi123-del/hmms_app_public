@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Monthly Targets{% endblock %}
+{% block breadcrumb %}Monthly Targets{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+    <div>
+        <h1 class="page-title">Monthly Targets</h1>
+        <p class="page-sub">Define the manager target and track current progress.</p>
+    </div>
+</div>
+
+<div class="detail-grid">
+    <div class="form-card">
+        <form method="POST">
+            <div class="field">
+                <label>Current Month</label>
+                <input type="text" value="{{ today.strftime('%B %Y') }}" disabled>
+            </div>
+            <div class="field">
+                <label>Target Amount (MAD)</label>
+                <input type="number" name="amount" min="0" step="0.01" value="{{ current_target.amount if current_target else '' }}" required>
+            </div>
+            <div class="field">
+                <label>Notes</label>
+                <input type="text" name="notes" value="{{ current_target.notes if current_target else '' }}" placeholder="Optional target notes">
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save Target</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header"><h3>Target History</h3></div>
+        <table class="data-table">
+            <thead><tr><th>Month</th><th>Amount</th><th>Notes</th><th>Created</th></tr></thead>
+            <tbody>
+            {% for target in targets %}
+            <tr>
+                <td>{{ '%02d'|format(target.month) }}/{{ target.year }}</td>
+                <td>{{ "{:,.0f}".format(target.amount) }} MAD</td>
+                <td>{{ target.notes or '—' }}</td>
+                <td>{{ target.created_at.strftime('%Y-%m-%d') }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="empty-row">No targets set yet</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

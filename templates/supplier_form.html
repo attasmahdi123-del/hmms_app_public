@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if supplier else 'New' }} Supplier{% endblock %}
+{% block breadcrumb %}{{ 'Edit' if supplier else 'New' }} Supplier{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+    <div>
+        <h1 class="page-title">{{ 'Edit Supplier' if supplier else 'New Supplier' }}</h1>
+    </div>
+    <a href="{{ url_for('suppliers') }}" class="btn btn-ghost">← Back</a>
+</div>
+
+<div class="form-card">
+    <form method="POST">
+        <div class="form-grid-2">
+            <div class="field">
+                <label>Full Name <span class="req">*</span></label>
+                <input type="text" name="name" value="{{ supplier.name if supplier else '' }}" required placeholder="Supplier name">
+            </div>
+            <div class="field">
+                <label>Email <span class="req">*</span></label>
+                <input type="email" name="email" value="{{ supplier.email if supplier else '' }}" required placeholder="supplier@company.com">
+            </div>
+            <div class="field">
+                <label>Phone</label>
+                <input type="text" name="phone" value="{{ supplier.phone if supplier else '' }}" placeholder="+212 5 00 00 00 00">
+            </div>
+            <div class="field">
+                <label>Company</label>
+                <input type="text" name="company" value="{{ supplier.company if supplier else '' }}" placeholder="Company name">
+            </div>
+            <div class="field">
+                <label>Contact Person</label>
+                <input type="text" name="contact_name" value="{{ supplier.contact_name if supplier else '' }}" placeholder="Contact person name">
+            </div>
+        </div>
+        <div class="field">
+            <label>Address</label>
+            <textarea name="address" rows="2" placeholder="Street, City, Country">{{ supplier.address if supplier else '' }}</textarea>
+        </div>
+        <div class="form-actions">
+            <a href="{{ url_for('suppliers') }}" class="btn btn-ghost">Cancel</a>
+            <button type="submit" class="btn btn-primary">{{ 'Save Changes' if supplier else 'Create Supplier' }}</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

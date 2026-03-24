@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}VAT Report{% endblock %}
+{% block breadcrumb %}VAT Report{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+    <div>
+        <h1 class="page-title">VAT Report</h1>
+        <p class="page-sub">Input VAT, output VAT, and net amount for the selected month.</p>
+    </div>
+</div>
+
+<div class="filter-bar">
+    <form method="GET" class="filter-form">
+        <input type="month" name="month" value="{{ summary.month }}" class="search-input">
+        <button type="submit" class="btn btn-secondary">Filter</button>
+    </form>
+</div>
+
+<div class="kpi-grid">
+    <div class="kpi-card kpi-green">
+        <div class="kpi-top"><span class="kpi-label">Output VAT</span></div>
+        <div class="kpi-value">{{ "{:,.0f}".format(summary.output_vat) }} <small>MAD</small></div>
+    </div>
+    <div class="kpi-card kpi-red">
+        <div class="kpi-top"><span class="kpi-label">Input VAT</span></div>
+        <div class="kpi-value">{{ "{:,.0f}".format(summary.input_vat) }} <small>MAD</small></div>
+    </div>
+    <div class="kpi-card kpi-blue">
+        <div class="kpi-top"><span class="kpi-label">Net VAT</span></div>
+        <div class="kpi-value">{{ "{:,.0f}".format(summary.net_vat) }} <small>MAD</small></div>
+    </div>
+</div>
+
+<div class="two-col-grid">
+    <div class="panel">
+        <div class="panel-header"><h3>Client Invoices</h3></div>
+        <table class="data-table">
+            <thead><tr><th>Reference</th><th>Partner</th><th>VAT</th><th>Total</th></tr></thead>
+            <tbody>
+            {% for row in invoice_rows %}
+            <tr>
+                <td class="mono">{{ row.reference }}</td>
+                <td>{{ row.partner }}</td>
+                <td>{{ "{:,.0f}".format(row.tax_amount) }} MAD</td>
+                <td>{{ "{:,.0f}".format(row.total) }} MAD</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="empty-row">No client invoices for this month</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="panel">
+        <div class="panel-header"><h3>Supplier Invoices</h3></div>
+        <table class="data-table">
+            <thead><tr><th>Reference</th><th>Partner</th><th>VAT</th><th>Total</th></tr></thead>
+            <tbody>
+            {% for row in supplier_invoice_rows %}
+            <tr>
+                <td class="mono">{{ row.reference }}</td>
+                <td>{{ row.partner }}</td>
+                <td>{{ "{:,.0f}".format(row.tax_amount) }} MAD</td>
+                <td>{{ "{:,.0f}".format(row.total) }} MAD</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="empty-row">No supplier invoices for this month</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

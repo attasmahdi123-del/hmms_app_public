@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}{{ order.reference }}{% endblock %}
+{% block breadcrumb %}{{ order.reference }}{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+    <div>
+        <h1 class="page-title mono">{{ order.reference }}</h1>
+        <p class="page-sub">{{ order.quotation.client.name }} · {{ order.created_at.strftime('%B %d, %Y') }}</p>
+    </div>
+    <div class="btn-group">
+        <a href="{{ url_for('order_pdf', oid=order.order_id) }}" class="btn btn-secondary">Export PDF</a>
+        {% if order.can_approve() and session.user_role == 'Manager' %}
+        <form method="POST" action="{{ url_for('order_approve', oid=order.order_id) }}">
+            <button type="submit" class="btn btn-primary">Approve Order</button>
+        </form>
+        <form method="POST" action="{{ url_for('order_reject', oid=order.order_id) }}">
+            <button type="submit" class="btn btn-danger" onclick="return confirm('Reject this order?')">Reject Order</button>
+        </form>
+        {% elif order.can_generate_invoice() %}
+        <form method="POST" action="{{ url_for('order_to_invoice', oid=order.order_id) }}">
+            <button type="submit" class="btn btn-primary">Generate Invoice →</button>
+        </form>
+        {% elif order.invoice %}
+        <a href="{{ url_for('invoice_detail', iid=order.invoice.invoice_id) }}" class="btn btn-secondary">View Invoice →</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="status-bar">
+    {% for s in ['In Progress', 'Pending Approval', 'Approved', 'Done', 'Cancelled'] %}
+    <div class="status-step {% if order.status == s %}current{% elif order.status in ['Pending Approval', 'Approved', 'Done', 'Cancelled'] and s == 'In Progress' %}done{% elif order.status in ['Approved', 'Done', 'Cancelled'] and s == 'Pending Approval' %}done{% elif order.status == 'Done' and s == 'Approved' %}done{% endif %}">{{ s }}</div>
+    {% endfor %}
+</div>
+
+<div class="detail-grid">
+    <div class="panel">
+        <div class="panel-header"><h3>Order Info</h3></div>
+        <div class="info-list">
+            <div class="info-row"><span class="info-label">Reference</span><span class="mono">{{ order.reference }}</span></div>
+            <div class="info-row"><span class="info-label">Client</span><span>{{ order.quotation.client.name }}</span></div>
+            <div class="info-row"><span class="info-label">Status</span><span class="badge badge-{{ order.status.lower().replace(' ','-') }}">{{ order.status }}</span></div>
+            <div class="info-row"><span class="info-label">Total</span><strong>{{ "{:,.0f}".format(order.total) }} MAD</strong></div>
+            <div class="info-row"><span class="info-label">From Quotation</span><a href="{{ url_for('quotation_detail', qid=order.quotation_id) }}" class="table-link">{{ order.quotation.reference }}</a></div>
+        </div>
+    </div>
+    <div class="panel">
+        <div class="panel-header"><h3>Products</h3></div>
+        <table class="data-table">
+            <thead><tr><th>Product</th><th>Qty</th><th>Unit Price</th><th>Subtotal</th></tr></thead>
+            <tbody>
+            {% for line in order.quotation.lines %}
+            <tr>
+                <td>{{ line.product.name }}</td>
+                <td>{{ line.quantity }}</td>
+                <td>{{ "{:,.0f}".format(line.unit_price) }} MAD</td>
+                <td>{{ "{:,.0f}".format(line.subtotal) }} MAD</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr class="total-row"><td colspan="3"><strong>Total</strong></td><td><strong>{{ "{:,.0f}".format(order.total) }} MAD</strong></td></tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+{% endblock %}

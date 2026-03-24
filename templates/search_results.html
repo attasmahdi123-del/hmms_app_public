@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block title %}Global Search{% endblock %}
+{% block breadcrumb %}Global Search{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+    <div>
+        <h1 class="page-title">Global Search</h1>
+        <p class="page-sub">{% if search %}Results for "{{ search }}"{% else %}Search across clients, suppliers, products, quotations, orders, and invoices{% endif %}</p>
+    </div>
+</div>
+
+<div class="filter-bar">
+    <form method="GET" class="filter-form">
+        <div class="search-wrap">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="text" name="q" value="{{ search }}" placeholder="Search everything..." class="search-input">
+        </div>
+        <button type="submit" class="btn btn-secondary">Search</button>
+    </form>
+</div>
+
+<div class="two-col-grid">
+    <div class="panel">
+        <div class="panel-header"><h3>Clients</h3><span class="panel-link">{{ results.clients|length }}</span></div>
+        <table class="data-table">
+            <tbody>
+            {% for item in results.clients %}
+            <tr onclick="window.location='{{ url_for('client_detail', cid=item.client_id) }}'" style="cursor:pointer">
+                <td>{{ item.name }}</td>
+                <td>{{ item.company }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="2" class="empty-row">No clients matched</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="panel">
+        <div class="panel-header"><h3>Suppliers</h3><span class="panel-link">{{ results.suppliers|length }}</span></div>
+        <table class="data-table">
+            <tbody>
+            {% for item in results.suppliers %}
+            <tr onclick="window.location='{{ url_for('supplier_detail', sid=item.supplier_id) }}'" style="cursor:pointer">
+                <td>{{ item.name }}</td>
+                <td>{{ item.company }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="2" class="empty-row">No suppliers matched</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="panel">
+        <div class="panel-header"><h3>Products</h3><span class="panel-link">{{ results.products|length }}</span></div>
+        <table class="data-table">
+            <tbody>
+            {% for item in results.products %}
+            <tr onclick="window.location='{{ url_for('product_edit', pid=item.product_id) }}'" style="cursor:pointer">
+                <td>{{ item.name }}</td>
+                <td>{{ item.category }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="2" class="empty-row">No products matched</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="panel">
+        <div class="panel-header"><h3>Quotations</h3><span class="panel-link">{{ results.quotations|length }}</span></div>
+        <table class="data-table">
+            <tbody>
+            {% for item in results.quotations %}
+            <tr onclick="window.location='{{ url_for('quotation_detail', qid=item.quotation_id) }}'" style="cursor:pointer">
+                <td class="mono">{{ item.reference }}</td>
+                <td>{{ item.status }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="2" class="empty-row">No quotations matched</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="panel">
+        <div class="panel-header"><h3>Orders</h3><span class="panel-link">{{ results.orders|length }}</span></div>
+        <table class="data-table">
+            <tbody>
+            {% for item in results.orders %}
+            <tr onclick="window.location='{{ url_for('order_detail', oid=item.order_id) }}'" style="cursor:pointer">
+                <td class="mono">{{ item.reference }}</td>
+                <td>{{ item.status }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="2" class="empty-row">No orders matched</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="panel">
+        <div class="panel-header"><h3>Invoices</h3><span class="panel-link">{{ results.invoices|length }}</span></div>
+        <table class="data-table">
+            <tbody>
+            {% for item in results.invoices %}
+            <tr onclick="window.location='{{ url_for('invoice_detail', iid=item.invoice_id) }}'" style="cursor:pointer">
+                <td class="mono">{{ item.reference }}</td>
+                <td>{{ item.status }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="2" class="empty-row">No invoices matched</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

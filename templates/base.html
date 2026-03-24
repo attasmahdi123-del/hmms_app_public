@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HMMS - {% block title %}{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body data-theme="light">
+
+<header class="topbar">
+    <div class="topbar-left">
+        <button class="sidebar-toggle" onclick="toggleSidebar()" title="Toggle menu">
+            <span></span><span></span><span></span>
+        </button>
+        <a href="{{ url_for('dashboard') }}" class="brand">
+            <span class="brand-icon">◈</span>
+            <span class="brand-name">HMMS</span>
+        </a>
+        <nav class="breadcrumb">
+            <span>Sales</span>
+            <span class="bc-sep">›</span>
+            <span class="bc-current">{% block breadcrumb %}Dashboard{% endblock %}</span>
+        </nav>
+    </div>
+    <div class="topbar-right">
+        <div class="topbar-search">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="text" placeholder="Quick search..." id="globalSearch" onkeydown="handleGlobalSearch(event)">
+        </div>
+
+        <div class="theme-switcher" title="Theme">
+            <button type="button" class="theme-btn" onclick="cycleTheme()">
+                <span id="themeIcon">◐</span>
+                <span id="themeLabel">Auto</span>
+            </button>
+        </div>
+
+        <div class="notif-shell">
+            <button type="button" class="notif-btn" onclick="toggleNotifDropdown()" title="Notifications">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5"/><path d="M9 17a3 3 0 0 0 6 0"/></svg>
+                {% if unread_notifications %}
+                <span class="notif-badge">{{ unread_notifications }}</span>
+                {% endif %}
+            </button>
+            <div class="notif-dropdown" id="notifDropdown">
+                <div class="notif-dropdown-header">
+                    <strong>Notifications</strong>
+                    <a href="{{ url_for('notifications') }}">Open all</a>
+                </div>
+                <div class="notif-dropdown-list">
+                    {% for item in recent_notifications %}
+                    <a href="{{ item.link or url_for('notifications') }}" class="notif-item {% if item.status == 'Unread' %}unread{% endif %}">
+                        <span class="notif-type {{ item.notification_type }}">{{ item.notification_type|title }}</span>
+                        <strong>{{ item.message }}</strong>
+                        <small>{{ item.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                    </a>
+                    {% else %}
+                    <div class="notif-empty">No notifications yet.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="topbar-user">
+            <div class="user-avatar">{{ session.user_name[0] }}</div>
+            <div class="user-info">
+                <span class="user-name">{{ session.user_name }}</span>
+                <span class="user-role">{{ session.user_role }}</span>
+            </div>
+            <a href="{{ url_for('logout') }}" class="logout-btn" title="Logout">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            </a>
+        </div>
+    </div>
+</header>
+
+<div class="app-body">
+<aside class="sidebar" id="sidebar">
+    <nav class="sidebar-nav">
+        <div class="nav-section-label">Overview</div>
+        <a href="{{ url_for('my_dashboard') if session.user_role == 'SalesAgent' else url_for('dashboard') }}" class="nav-item {% if request.endpoint in ['dashboard', 'my_dashboard'] %}active{% endif %}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            {{ 'My Dashboard' if session.user_role == 'SalesAgent' else 'Dashboard' }}
+        </a>
+
+        <div class="nav-section-label">Sales</div>
+        <a href="{{ url_for('clients') }}" class="nav-item {% if 'client' in request.endpoint %}active{% endif %}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Clients
+        </a>
+        <a href="{{ url_for('products') }}" class="nav-item {% if 'product' in request.endpoint %}active{% endif %}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            Products
+        </a>
+        <a href="{{ url_for('quotations') }}" class="nav-item {% if 'quotation' in request.endpoint %}active{% endif %}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            Quotations
+        </a>
+
+        <div class="nav-section-label">Operations</div>
+        <a href="{{ url_for('orders') }}" class="nav-item {% if 'order' in request.endpoint and 'purchase' not in request.endpoint %}active{% endif %}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+            Orders
+        </a>
+        <a href="{{ url_for('invoices') }}" class="nav-item {% if request.endpoint in ['invoices', 'invoice_detail'] %}active{% endif %}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            Invoices
+        </a>
+        <a href="{{ url_for('client_returns') }}" class="nav-item {% if 'client_return' in request.endpoint %}active{% endif %}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h6"/><path d="M3 12h10"/><path d="M3 17h7"/><path d="M17 17l4-4-4-4"/><path d="M21 13H9"/></svg>
+            Client Returns
+        </a>
+        <a href="{{ url_for('notifications') }}" class="nav-item {% if 'notification' in request.endpoint %}active{% endif %}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5"/><path d="M9 17a3 3 0 0 0 6 0"/></svg>
+            Notifications
+        </a>
+        <a href="{{ url_for('stock_movements') }}" class="nav-item {% if 'stock_movement' in request.endpoint %}active{% endif %}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l3-3 4 4 5-8"/></svg>
+            Stock History
+        </a>
+        {% if session.user_role in ['Manager', 'Admin'] %}
+        <a href="{{ url_for('monthly_targets') }}" class="nav-item {% if 'monthly_target' in request.endpoint %}active{% endif %}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+            Monthly Targets
+        </a>
+        {% endif %}
+        {% if session.user_role in ['Accountant', 'Admin', 'Manager'] %}
+        <a href="{{ url_for('vat_report') }}" class="nav-item {% if request.endpoint == 'vat_report' %}active{% endif %}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h18v18H3z"/><path d="M7 8h10"/><path d="M7 12h10"/><path d="M7 16h6"/></svg>
+            VAT Report
+        </a>
+        {% endif %}
+
+        {% if session.user_role == 'Admin' %}
+        <div class="nav-section-label">Administration</div>
+        <a href="{{ url_for('users') }}" class="nav-item {% if request.endpoint in ['users', 'user_new', 'user_edit'] %}active{% endif %}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6"/><path d="M23 11h-6"/></svg>
+            Users
+        </a>
+        <a href="{{ url_for('promo_codes') }}" class="nav-item {% if request.endpoint in ['promo_codes', 'promo_code_new', 'promo_code_edit'] %}active{% endif %}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41 11 23l-9-9 9.59-9.59a2 2 0 0 1 1.41-.59H20a2 2 0 0 1 2 2v6.99a2 2 0 0 1-.59 1.42Z"/><path d="M7 7h.01"/></svg>
+            Promo Codes
+        </a>
+        <a href="{{ url_for('stock_adjustment') }}" class="nav-item {% if request.endpoint == 'stock_adjustment' %}active{% endif %}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            Stock Adjustment
+        </a>
+        <a href="{{ url_for('activity_logs') }}" class="nav-item {% if request.endpoint == 'activity_logs' %}active{% endif %}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>
+            Activity Log
+        </a>
+        {% endif %}
+
+        <div class="nav-section-label">Purchases</div>
+        <a href="{{ url_for('suppliers') }}" class="nav-item {% if 'supplier' in request.endpoint and 'invoice' not in request.endpoint %}active{% endif %}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            Suppliers
+        </a>
+        <a href="{{ url_for('purchase_orders') }}" class="nav-item {% if 'purchase_order' in request.endpoint %}active{% endif %}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg>
+            Purchase Orders
+        </a>
+        <a href="{{ url_for('supplier_invoices') }}" class="nav-item {% if 'supplier_invoice' in request.endpoint %}active{% endif %}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            Supplier Invoices
+        </a>
+        <a href="{{ url_for('supplier_returns') }}" class="nav-item {% if 'supplier_return' in request.endpoint %}active{% endif %}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 7h-6"/><path d="M21 12H11"/><path d="M21 17h-7"/><path d="M7 17l-4-4 4-4"/><path d="M3 13h12"/></svg>
+            Supplier Returns
+        </a>
+    </nav>
+</aside>
+
+<main class="main-content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+        <div class="toast toast-{{ category }}" onclick="this.remove()">
+            <span class="toast-icon">
+                {% if category == 'success' %}✓{% elif category == 'danger' %}✕{% else %}ℹ{% endif %}
+            </span>
+            {{ message }}
+        </div>
+        {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+</main>
+</div>
+
+<script>
+const themeModes = ['auto', 'dark', 'light'];
+
+function applyTheme(mode) {
+    const body = document.body;
+    const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const effective = mode === 'auto' ? (systemDark ? 'dark' : 'light') : mode;
+    body.setAttribute('data-theme', effective);
+    body.setAttribute('data-theme-mode', mode);
+    const icon = document.getElementById('themeIcon');
+    const label = document.getElementById('themeLabel');
+    if (icon && label) {
+        icon.textContent = mode === 'dark' ? '☾' : mode === 'light' ? '☀' : '◐';
+        label.textContent = mode.charAt(0).toUpperCase() + mode.slice(1);
+    }
+}
+
+function initTheme() {
+    const saved = localStorage.getItem('hmms-theme') || 'auto';
+    applyTheme(saved);
+}
+
+function cycleTheme() {
+    const current = document.body.getAttribute('data-theme-mode') || 'auto';
+    const next = themeModes[(themeModes.indexOf(current) + 1) % themeModes.length];
+    localStorage.setItem('hmms-theme', next);
+    applyTheme(next);
+}
+
+function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('collapsed');
+    document.querySelector('.main-content').classList.toggle('expanded');
+}
+
+function toggleNotifDropdown() {
+    document.getElementById('notifDropdown').classList.toggle('open');
+}
+
+function handleGlobalSearch(e) {
+    if (e.key === 'Enter') {
+        const q = document.getElementById('globalSearch').value.trim();
+        if (q) window.location.href = `/search?q=${encodeURIComponent(q)}`;
+    }
+}
+
+document.addEventListener('click', (event) => {
+    const shell = document.querySelector('.notif-shell');
+    if (shell && !shell.contains(event.target)) {
+        document.getElementById('notifDropdown')?.classList.remove('open');
+    }
+});
+
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    if ((localStorage.getItem('hmms-theme') || 'auto') === 'auto') {
+        applyTheme('auto');
+    }
+});
+
+document.querySelectorAll('.toast').forEach(t => {
+    setTimeout(() => t.classList.add('fade-out'), 3500);
+    setTimeout(() => t.remove(), 4000);
+});
+
+initTheme();
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

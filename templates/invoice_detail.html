@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}{{ invoice.reference }}{% endblock %}
+{% block breadcrumb %}{{ invoice.reference }}{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+    <div>
+        <h1 class="page-title mono">{{ invoice.reference }}</h1>
+        <p class="page-sub">{{ invoice.order.quotation.client.name }} · Due {{ invoice.due_date.strftime('%B %d, %Y') if invoice.due_date else 'N/A' }}</p>
+    </div>
+    <div class="btn-group">
+        <a href="{{ url_for('invoice_pdf', iid=invoice.invoice_id) }}" class="btn btn-secondary">Export PDF</a>
+        {% if invoice.can_validate() %}
+        <form method="POST" action="{{ url_for('invoice_validate', iid=invoice.invoice_id) }}">
+            <button type="submit" class="btn btn-secondary">Validate Invoice</button>
+        </form>
+        {% endif %}
+        {% if invoice.can_pay() %}
+        <form method="POST" action="{{ url_for('invoice_pay', iid=invoice.invoice_id) }}">
+            <button type="submit" class="btn btn-primary">Mark as Paid</button>
+        </form>
+        {% endif %}
+        {% if invoice.can_cancel() %}
+        <form method="POST" action="{{ url_for('invoice_cancel', iid=invoice.invoice_id) }}">
+            <button type="submit" class="btn btn-danger" onclick="return confirm('Cancel this invoice?')">Cancel</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<div class="status-bar">
+    {% for s in ['Draft', 'Validated', 'Overdue', 'Paid', 'Cancelled'] %}
+    <div class="status-step {% if invoice.status == s %}current{% elif invoice.status in ['Validated', 'Overdue', 'Paid', 'Cancelled'] and s == 'Draft' %}done{% elif invoice.status in ['Overdue', 'Paid', 'Cancelled'] and s == 'Validated' %}done{% elif invoice.status == 'Paid' and s == 'Overdue' %}done{% endif %}">{{ s }}</div>
+    {% endfor %}
+</div>
+
+<div class="invoice-doc">
+    <div class="inv-header">
+        <div class="inv-brand">
+            <span class="brand-icon">◈</span>
+            <span class="inv-brand-name">HMMS</span>
+        </div>
+        <div class="inv-meta">
+            <div class="inv-ref">{{ invoice.reference }}</div>
+            <div class="inv-dates">
+                <span>Issued: {{ invoice.created_at.strftime('%B %d, %Y') }}</span>
+                <span>Due: {{ invoice.due_date.strftime('%B %d, %Y') if invoice.due_date else '—' }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="inv-parties">
+        <div class="inv-party">
+            <div class="party-label">From</div>
+            <div class="party-name">HMMS Sales</div>
+            <div class="party-detail">sales@hmms.ma</div>
+        </div>
+        <div class="inv-party">
+            <div class="party-label">Bill To</div>
+            <div class="party-name">{{ invoice.order.quotation.client.name }}</div>
+            <div class="party-detail">{{ invoice.order.quotation.client.company or '' }}</div>
+            <div class="party-detail">{{ invoice.order.quotation.client.email }}</div>
+        </div>
+    </div>
+
+    <table class="data-table inv-table">
+        <thead><tr><th>Product</th><th>Qty</th><th>Unit Price</th><th>Subtotal</th></tr></thead>
+        <tbody>
+        {% for line in invoice.order.quotation.lines %}
+        <tr>
+            <td>{{ line.product.name }}</td>
+            <td>{{ line.quantity }}</td>
+            <td>{{ "{:,.0f}".format(line.unit_price) }} MAD</td>
+            <td>{{ "{:,.0f}".format(line.subtotal) }} MAD</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr class="total-row">
+                <td colspan="3"><strong>Total</strong></td>
+                <td><strong class="big-total">{{ "{:,.0f}".format(invoice.total) }} MAD</strong></td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div class="inv-status-badge badge-{{ invoice.status.lower().replace(' ','-') }} inv-stamp">{{ invoice.status }}</div>
+</div>
+{% endblock %}

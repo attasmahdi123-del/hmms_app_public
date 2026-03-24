@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if product else 'New' }} Product{% endblock %}
+{% block breadcrumb %}{{ 'Edit' if product else 'New' }} Product{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+    <div>
+        <h1 class="page-title">{{ 'Edit Product' if product else 'New Product' }}</h1>
+    </div>
+    <a href="{{ url_for('products') }}" class="btn btn-ghost">← Back</a>
+</div>
+
+<div class="form-card">
+    <form method="POST">
+        <div class="form-grid-2">
+            <div class="field">
+                <label>Product Name <span class="req">*</span></label>
+                <input type="text" name="name" value="{{ product.name if product else '' }}" required placeholder="e.g. Laptop Pro X1">
+            </div>
+            <div class="field">
+                <label>Category</label>
+                <input type="text" name="category" value="{{ product.category if product else 'General' }}" placeholder="e.g. Electronics">
+            </div>
+            <div class="field">
+                <label>Price (MAD) <span class="req">*</span></label>
+                <input type="number" name="price" value="{{ product.price if product else '' }}" required min="0" step="0.01" placeholder="0.00">
+            </div>
+            <div class="field">
+                <label>Cost (MAD)</label>
+                <input type="number" name="cost" value="{{ product.cost if product else 0 }}" min="0" step="0.01" placeholder="0.00">
+            </div>
+            <div class="field">
+                <label>Stock Quantity</label>
+                <input type="number" name="stock" value="{{ product.stock if product else 0 }}" min="0" placeholder="0">
+            </div>
+            <div class="field">
+                <label>Minimum Stock</label>
+                <input type="number" name="stock_minimum" value="{{ product.stock_minimum if product else 0 }}" min="0" placeholder="0">
+            </div>
+            <div class="field">
+                <label>Maximum Stock</label>
+                <input type="number" name="stock_maximum" value="{{ product.stock_maximum if product else 0 }}" min="0" placeholder="0">
+            </div>
+            <div class="field">
+                <label>Tax Rate (%)</label>
+                <input type="number" name="tax_rate" value="{{ product.tax_rate if product else 20 }}" min="0" step="0.01" placeholder="20">
+            </div>
+        </div>
+        <div class="field">
+            <label>Supplier</label>
+            <select name="supplier_id" class="filter-select full">
+                <option value="">— No supplier —</option>
+                {% for s in suppliers %}
+                <option value="{{ s.supplier_id }}" {% if product and product.supplier_id == s.supplier_id %}selected{% endif %}>
+                    {{ s.name }} — {{ s.company }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label>Description</label>
+            <textarea name="description" rows="3" placeholder="Product description…">{{ product.description if product else '' }}</textarea>
+        </div>
+        <div class="form-actions">
+            <a href="{{ url_for('products') }}" class="btn btn-ghost">Cancel</a>
+            <button type="submit" class="btn btn-primary">{{ 'Save Changes' if product else 'Create Product' }}</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

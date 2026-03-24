@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}{{ client_return.reference }}{% endblock %}
+{% block breadcrumb %}{{ client_return.reference }}{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+    <div>
+        <h1 class="page-title mono">{{ client_return.reference }}</h1>
+        <p class="page-sub">{{ client_return.client.name }} · {{ client_return.created_at.strftime('%B %d, %Y') }}</p>
+    </div>
+    <div class="btn-group">
+        <a href="{{ url_for('client_return_pdf', rid=client_return.return_id) }}" class="btn btn-secondary">Export PDF</a>
+        {% if client_return.can_confirm() %}
+        <form method="POST" action="{{ url_for('client_return_confirm', rid=client_return.return_id) }}">
+            <button type="submit" class="btn btn-primary">Confirm Return</button>
+        </form>
+        {% endif %}
+        {% if client_return.can_cancel() %}
+        <form method="POST" action="{{ url_for('client_return_cancel', rid=client_return.return_id) }}">
+            <button type="submit" class="btn btn-danger">Cancel</button>
+        </form>
+        {% endif %}
+        {% if client_return.can_refund() %}
+        <form method="POST" action="{{ url_for('client_return_refund', rid=client_return.return_id) }}">
+            <button type="submit" class="btn btn-primary">Generate Refund</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<div class="detail-grid">
+    <div class="panel">
+        <div class="panel-header"><h3>Return Info</h3></div>
+        <div class="info-list">
+            <div class="info-row"><span class="info-label">Client</span><span>{{ client_return.client.name }}</span></div>
+            <div class="info-row"><span class="info-label">Order</span><span class="mono">{{ client_return.order.reference }}</span></div>
+            <div class="info-row"><span class="info-label">Status</span><span class="badge badge-{{ client_return.status.lower() }}">{{ client_return.status }}</span></div>
+            <div class="info-row"><span class="info-label">Total</span><strong>{{ "{:,.0f}".format(client_return.total_amount) }} MAD</strong></div>
+            {% if client_return.reason %}<div class="info-row"><span class="info-label">Reason</span><span>{{ client_return.reason }}</span></div>{% endif %}
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header"><h3>Return Lines</h3></div>
+        <table class="data-table">
+            <thead><tr><th>Product</th><th>Qty</th><th>Reason</th><th>Subtotal</th></tr></thead>
+            <tbody>
+            {% for line in client_return.lines %}
+            <tr>
+                <td>{{ line.product.name }}</td>
+                <td>{{ line.quantity }}</td>
+                <td>{{ line.reason or '—' }}</td>
+                <td>{{ "{:,.0f}".format(line.subtotal) }} MAD</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

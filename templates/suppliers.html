@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Suppliers{% endblock %}
+{% block breadcrumb %}Suppliers{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+    <div>
+        <h1 class="page-title">Suppliers</h1>
+        <p class="page-sub">{{ suppliers|length }} supplier{{ 's' if suppliers|length != 1 }}</p>
+    </div>
+    <a href="{{ url_for('supplier_new') }}" class="btn btn-primary">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New Supplier
+    </a>
+</div>
+
+<div class="filter-bar">
+    <form method="GET" class="filter-form">
+        <div class="search-wrap">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="text" name="q" value="{{ search }}" placeholder="Search by name, email, company…" class="search-input">
+        </div>
+        <button type="submit" class="btn btn-secondary">Search</button>
+        {% if search %}<a href="{{ url_for('suppliers') }}" class="btn btn-ghost">Clear</a>{% endif %}
+    </form>
+</div>
+
+{% if suppliers %}
+<div class="client-grid">
+    {% for s in suppliers %}
+    <div class="client-card" onclick="window.location='{{ url_for('supplier_detail', sid=s.supplier_id) }}'">
+        <div class="cc-avatar" style="background: {{ ['#F59E0B','#10B981','#8B5CF6','#EF4444'][loop.index0 % 4] }}">
+            {{ s.name[0].upper() }}
+        </div>
+        <div class="cc-info">
+            <div class="cc-name">{{ s.name }}</div>
+            <div class="cc-company">{{ s.company or '—' }}</div>
+            <div class="cc-email">{{ s.email }}</div>
+        </div>
+        <div class="cc-meta">
+            <span class="cc-quotes">{{ s.products|length }} prod.</span>
+        </div>
+        <div class="cc-actions" onclick="event.stopPropagation()">
+            <a href="{{ url_for('supplier_edit', sid=s.supplier_id) }}" class="icon-btn" title="Edit">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </a>
+            <form method="POST" action="{{ url_for('supplier_delete', sid=s.supplier_id) }}" onsubmit="return confirm('Delete {{ s.name }}?')">
+                <button type="submit" class="icon-btn danger" title="Delete">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+                </button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">🏭</div>
+    <h3>No suppliers found</h3>
+    <p>{% if search %}No results for "{{ search }}"{% else %}Add your first supplier{% endif %}</p>
+    {% if not search %}<a href="{{ url_for('supplier_new') }}" class="btn btn-primary">Add Supplier</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

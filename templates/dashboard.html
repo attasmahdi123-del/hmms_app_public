@@ -1,0 +1,578 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block breadcrumb %}Dashboard{% endblock %}
+
+{% block content %}
+<section class="dashboard-hero">
+    <div class="dashboard-hero-copy">
+        <span class="hero-kicker">HMMS Control Center</span>
+        <h1 class="page-title">{{ role_dashboard.title }}</h1>
+        <p class="page-sub">{{ role_dashboard.subtitle }}</p>
+        <div class="hero-pills">
+            {% if role_dashboard.mode == 'sales_agent' %}
+            <span class="hero-pill">My revenue {{ "{:,.0f}".format(role_dashboard.my_month_revenue) }} MAD</span>
+            <span class="hero-pill">My active quotations {{ role_dashboard.my_active_quotations }}</span>
+            <span class="hero-pill">My conversion {{ role_dashboard.my_conversion_rate }}%</span>
+            <span class="hero-pill">My orders {{ role_dashboard.my_total_orders }}</span>
+            {% else %}
+            <span class="hero-pill">Revenue {{ "{:,.0f}".format(stats.revenue) }} MAD</span>
+            <span class="hero-pill">Profit {{ "{:,.0f}".format(stats.profit) }} MAD</span>
+            <span class="hero-pill">Conversion {{ conversion_rate }}%</span>
+            <span class="hero-pill">{{ chart_summary.approvals_open }} approvals pending</span>
+            {% endif %}
+            {% if current_target %}
+            <span class="hero-pill">Target progress {{ role_dashboard.target_progress }}%</span>
+            {% endif %}
+        </div>
+    </div>
+    <div class="hero-metrics">
+        <div class="hero-metric-card">
+            <span class="hero-metric-label">Unread Notifications</span>
+            <strong>{{ chart_summary.notifications }}</strong>
+        </div>
+        {% if role_dashboard.mode == 'sales_agent' %}
+        <div class="hero-metric-card">
+            <span class="hero-metric-label">My Clients</span>
+            <strong>{{ role_dashboard.my_clients }}</strong>
+        </div>
+        <div class="hero-metric-card">
+            <span class="hero-metric-label">My Invoices</span>
+            <strong>{{ role_dashboard.my_total_invoices }}</strong>
+        </div>
+        {% else %}
+        <div class="hero-metric-card">
+            <span class="hero-metric-label">Open Returns</span>
+            <strong>{{ chart_summary.returns_open }}</strong>
+        </div>
+        <div class="hero-metric-card">
+            <span class="hero-metric-label">Active Clients</span>
+            <strong>{{ stats.active_clients }}</strong>
+        </div>
+        {% endif %}
+        {% if current_target %}
+        <div class="hero-metric-card">
+            <span class="hero-metric-label">Monthly Target</span>
+            <strong>{{ "{:,.0f}".format(current_target.amount) }} MAD</strong>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<div class="kpi-grid">
+    {% if role_dashboard.mode == 'sales_agent' %}
+    <div class="kpi-card kpi-blue">
+        <div class="kpi-top">
+            <span class="kpi-label">My Clients</span>
+            <div class="kpi-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            </div>
+        </div>
+        <div class="kpi-value">{{ role_dashboard.my_clients }}</div>
+        <a href="{{ url_for('clients') }}" class="kpi-link">My portfolio →</a>
+    </div>
+    <div class="kpi-card kpi-purple">
+        <div class="kpi-top">
+            <span class="kpi-label">Products</span>
+            <div class="kpi-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            </div>
+        </div>
+        <div class="kpi-value">{{ stats.products }}</div>
+        <a href="{{ url_for('products') }}" class="kpi-link">Catalog →</a>
+    </div>
+    <div class="kpi-card kpi-amber">
+        <div class="kpi-top">
+            <span class="kpi-label">My Quotations</span>
+            <div class="kpi-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+        </div>
+        <div class="kpi-value">{{ role_dashboard.my_total_quotations }}</div>
+        <span class="kpi-sub">{{ role_dashboard.my_active_quotations }} active</span>
+    </div>
+    <div class="kpi-card kpi-green">
+        <div class="kpi-top">
+            <span class="kpi-label">My Revenue</span>
+            <div class="kpi-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </div>
+        </div>
+        <div class="kpi-value">{{ "{:,.0f}".format(role_dashboard.my_month_revenue) }} <small>MAD</small></div>
+        <span class="kpi-sub">This month</span>
+    </div>
+    <div class="kpi-card kpi-teal">
+        <div class="kpi-top">
+            <span class="kpi-label">My Orders</span>
+            <div class="kpi-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+            </div>
+        </div>
+        <div class="kpi-value">{{ role_dashboard.my_total_orders }}</div>
+        <a href="{{ url_for('orders') }}" class="kpi-link">My orders →</a>
+    </div>
+    <div class="kpi-card kpi-red">
+        <div class="kpi-top">
+            <span class="kpi-label">My Invoices</span>
+            <div class="kpi-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            </div>
+        </div>
+        <div class="kpi-value">{{ role_dashboard.my_total_invoices }}</div>
+        <a href="{{ url_for('invoices') }}" class="kpi-link">My invoices →</a>
+    </div>
+    {% else %}
+    <div class="kpi-card kpi-blue">
+        <div class="kpi-top">
+            <span class="kpi-label">Total Clients</span>
+            <div class="kpi-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            </div>
+        </div>
+        <div class="kpi-value">{{ stats.clients }}</div>
+        <a href="{{ url_for('clients') }}" class="kpi-link">View all →</a>
+    </div>
+    <div class="kpi-card kpi-purple">
+        <div class="kpi-top">
+            <span class="kpi-label">Products</span>
+            <div class="kpi-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            </div>
+        </div>
+        <div class="kpi-value">{{ stats.products }}</div>
+        <a href="{{ url_for('products') }}" class="kpi-link">Catalog →</a>
+    </div>
+    <div class="kpi-card kpi-amber">
+        <div class="kpi-top">
+            <span class="kpi-label">Quotations</span>
+            <div class="kpi-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+        </div>
+        <div class="kpi-value">{{ stats.quotations }}</div>
+        <span class="kpi-sub">{{ stats.draft_quotes }} draft</span>
+    </div>
+    <div class="kpi-card kpi-green">
+        <div class="kpi-top">
+            <span class="kpi-label">Revenue</span>
+            <div class="kpi-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </div>
+        </div>
+        <div class="kpi-value">{{ "{:,.0f}".format(stats.revenue) }} <small>MAD</small></div>
+        <span class="kpi-sub">{{ stats.unpaid }} unpaid</span>
+    </div>
+    <div class="kpi-card kpi-red">
+        <div class="kpi-top">
+            <span class="kpi-label">Expenses</span>
+            <div class="kpi-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </div>
+        </div>
+        <div class="kpi-value">{{ "{:,.0f}".format(stats.expenses) }} <small>MAD</small></div>
+        <span class="kpi-sub">Profit {{ "{:,.0f}".format(stats.profit) }} MAD</span>
+    </div>
+    <div class="kpi-card kpi-teal">
+        <div class="kpi-top">
+            <span class="kpi-label">Orders</span>
+            <div class="kpi-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+            </div>
+        </div>
+        <div class="kpi-value">{{ stats.orders }}</div>
+        <a href="{{ url_for('orders') }}" class="kpi-link">Orders →</a>
+    </div>
+    <div class="kpi-card kpi-red">
+        <div class="kpi-top">
+            <span class="kpi-label">Invoices</span>
+            <div class="kpi-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            </div>
+        </div>
+        <div class="kpi-value">{{ stats.invoices }}</div>
+        <a href="{{ url_for('invoices') }}" class="kpi-link">Invoices →</a>
+    </div>
+    <div class="kpi-card kpi-amber">
+        <div class="kpi-top">
+            <span class="kpi-label">Stock Alerts</span>
+            <div class="kpi-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </div>
+        </div>
+        <div class="kpi-value">{{ stats.stock_alerts }}</div>
+        <span class="kpi-sub">{{ stats.active_clients }} active clients</span>
+    </div>
+    {% endif %}
+</div>
+
+<div class="dashboard-layout">
+    <div class="dashboard-main">
+        <section class="insight-panel chart-panel">
+            <div class="panel-header panel-header-tight">
+                <div>
+                    <h3>{{ 'My Monthly Revenue' if role_dashboard.mode == 'sales_agent' else 'Revenue vs Expenses' }}</h3>
+                    <p class="panel-mini">{{ 'Six-month personal sales overview' if role_dashboard.mode == 'sales_agent' else 'Six-month performance overview' }}</p>
+                </div>
+                <span class="panel-chip">Live</span>
+            </div>
+            <div class="bars-chart">
+                {% for point in role_dashboard.monthly_series %}
+                <div class="bar-group">
+                    <div class="bar-pair">
+                        <div class="bar sales" style="height: {{ ((point.sales / role_dashboard.chart_max_value) * 160)|round(0, 'ceil') if role_dashboard.chart_max_value else 6 }}px" title="Sales {{ point.sales }}"></div>
+                        {% if role_dashboard.mode != 'sales_agent' %}
+                        <div class="bar expenses" style="height: {{ ((point.expenses / role_dashboard.chart_max_value) * 160)|round(0, 'ceil') if role_dashboard.chart_max_value else 6 }}px" title="Expenses {{ point.expenses }}"></div>
+                        {% endif %}
+                    </div>
+                    <span class="bar-label">{{ point.label }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="chart-legend">
+                <span><i class="legend-swatch sales"></i>Sales</span>
+                {% if role_dashboard.mode != 'sales_agent' %}
+                <span><i class="legend-swatch expenses"></i>Expenses</span>
+                {% endif %}
+            </div>
+        </section>
+
+        {% if role_dashboard.mode != 'sales_agent' %}
+        <section class="insight-grid">
+            <div class="insight-panel">
+                <div class="panel-header panel-header-tight">
+                    <div>
+                        <h3>Top Products</h3>
+                        <p class="panel-mini">Best performers by paid revenue</p>
+                    </div>
+                </div>
+                <div class="rank-list">
+                    {% for item in top_products %}
+                    <div class="rank-item">
+                        <div class="rank-copy">
+                            <strong>{{ item.name }}</strong>
+                            <span>{{ item.qty }} unit{{ 's' if item.qty != 1 }}</span>
+                        </div>
+                        <div class="rank-visual">
+                            <div class="rank-bar"><span style="width: {{ item.percent }}%"></span></div>
+                            <em>{{ "{:,.0f}".format(item.amount) }} MAD</em>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="empty-inline">No paid product data yet.</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="insight-panel">
+                <div class="panel-header panel-header-tight">
+                    <div>
+                        <h3>Top Clients</h3>
+                        <p class="panel-mini">Clients ranked by paid invoice value</p>
+                    </div>
+                </div>
+                <div class="rank-list">
+                    {% for item in top_clients %}
+                    <div class="rank-item">
+                        <div class="rank-copy">
+                            <strong>{{ item.name }}</strong>
+                            <span>Revenue contribution</span>
+                        </div>
+                        <div class="rank-visual">
+                            <div class="rank-bar clients"><span style="width: {{ item.percent }}%"></span></div>
+                            <em>{{ "{:,.0f}".format(item.amount) }} MAD</em>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="empty-inline">No paid client data yet.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+        {% endif %}
+
+        <section class="insight-grid">
+            <div class="insight-panel">
+                <div class="panel-header panel-header-tight">
+                    <div>
+                        <h3>Conversion Snapshot</h3>
+                        <p class="panel-mini">{{ 'How your quotations turn into orders' if role_dashboard.mode == 'sales_agent' else 'How quotations turn into orders and revenue' }}</p>
+                    </div>
+                </div>
+                <div class="spotlight-metric">
+                    <span>{{ 'My quotations' if role_dashboard.mode == 'sales_agent' else 'Total quotations' }}</span>
+                    <strong>{{ role_dashboard.my_total_quotations if role_dashboard.mode == 'sales_agent' else stats.quotations }}</strong>
+                </div>
+                <div class="spotlight-metric">
+                    <span>{{ 'My orders generated' if role_dashboard.mode == 'sales_agent' else 'Orders generated' }}</span>
+                    <strong>{{ role_dashboard.my_total_orders if role_dashboard.mode == 'sales_agent' else stats.orders }}</strong>
+                </div>
+                <div class="spotlight-metric">
+                    <span>{{ 'My conversion rate' if role_dashboard.mode == 'sales_agent' else 'Conversion rate' }}</span>
+                    <strong>{{ role_dashboard.my_conversion_rate if role_dashboard.mode == 'sales_agent' else conversion_rate }}%</strong>
+                </div>
+                {% if role_dashboard.mode == 'sales_agent' %}
+                <div class="spotlight-metric">
+                    <span>My invoices</span>
+                    <strong>{{ role_dashboard.my_total_invoices }}</strong>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="insight-panel">
+                <div class="panel-header panel-header-tight">
+                    <div>
+                        <h3>Stock Health</h3>
+                        <p class="panel-mini">Monitor low, healthy, and overstocked products</p>
+                    </div>
+                </div>
+                <div class="spotlight-metric">
+                    <span>Low stock</span>
+                    <strong>{{ stock_overview.low }}</strong>
+                </div>
+                <div class="spotlight-metric">
+                    <span>Healthy stock</span>
+                    <strong>{{ stock_overview.healthy }}</strong>
+                </div>
+                <div class="spotlight-metric">
+                    <span>Overstock</span>
+                    <strong>{{ stock_overview.over }}</strong>
+                </div>
+            </div>
+        </section>
+
+        {% if role_dashboard.mode != 'sales_agent' %}
+        <section class="insight-grid">
+            <div class="insight-panel">
+                <div class="panel-header panel-header-tight">
+                    <div>
+                        <h3>Top Agents</h3>
+                        <p class="panel-mini">Sales agents ranked by paid invoice value</p>
+                    </div>
+                </div>
+                <div class="rank-list">
+                    {% for item in top_agents %}
+                    <div class="rank-item">
+                        <div class="rank-copy">
+                            <strong>{{ item.name }}</strong>
+                            <span>Agent performance</span>
+                        </div>
+                        <div class="rank-visual">
+                            <div class="rank-bar"><span style="width: {{ item.percent }}%"></span></div>
+                            <em>{{ "{:,.0f}".format(item.amount) }} MAD</em>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="empty-inline">No agent performance data yet.</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="insight-panel">
+                <div class="panel-header panel-header-tight">
+                    <div>
+                        <h3>Top Suppliers</h3>
+                        <p class="panel-mini">Suppliers ranked by paid purchase volume</p>
+                    </div>
+                </div>
+                <div class="rank-list">
+                    {% for item in top_suppliers %}
+                    <div class="rank-item">
+                        <div class="rank-copy">
+                            <strong>{{ item.name }}</strong>
+                            <span>Purchase contribution</span>
+                        </div>
+                        <div class="rank-visual">
+                            <div class="rank-bar clients"><span style="width: {{ item.percent }}%"></span></div>
+                            <em>{{ "{:,.0f}".format(item.amount) }} MAD</em>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="empty-inline">No supplier spend data yet.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <section class="insight-panel">
+            <div class="panel-header panel-header-tight">
+                <div>
+                    <h3>Quotations per Agent</h3>
+                    <p class="panel-mini">Operational activity by sales agent</p>
+                </div>
+            </div>
+            <div class="rank-list">
+                {% for item in agent_quote_volume %}
+                <div class="rank-item">
+                    <div class="rank-copy">
+                        <strong>{{ item.name }}</strong>
+                        <span>{{ item.quotes }} quotation{{ 's' if item.quotes != 1 }}</span>
+                    </div>
+                    <div class="rank-visual">
+                        <div class="rank-bar clients"><span style="width: {{ item.percent }}%"></span></div>
+                        <em>{{ "{:,.0f}".format(item.revenue) }} MAD</em>
+                    </div>
+                </div>
+                {% else %}
+                <div class="empty-inline">No quotation activity per agent yet.</div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        <section class="pipeline-card">
+            <div class="panel-header panel-header-tight">
+                <div>
+                    <h3>Sales Pipeline</h3>
+                    <p class="panel-mini">Simple view of the quote-to-cash journey</p>
+                </div>
+            </div>
+            <div class="pipeline pipeline-modern">
+                <div class="pipe-step active"><div class="pipe-num">1</div><div class="pipe-label">Client</div></div>
+                <div class="pipe-arrow">→</div>
+                <div class="pipe-step active"><div class="pipe-num">2</div><div class="pipe-label">Quotation</div></div>
+                <div class="pipe-arrow">→</div>
+                <div class="pipe-step active"><div class="pipe-num">3</div><div class="pipe-label">Order</div></div>
+                <div class="pipe-arrow">→</div>
+                <div class="pipe-step active"><div class="pipe-num">4</div><div class="pipe-label">Invoice</div></div>
+                <div class="pipe-arrow">→</div>
+                <div class="pipe-step"><div class="pipe-num">5</div><div class="pipe-label">Payment</div></div>
+            </div>
+        </section>
+
+        <div class="two-col-grid">
+            <div class="panel glass-panel">
+                <div class="panel-header">
+                    <h3>{{ 'My Recent Quotations' if role_dashboard.mode == 'sales_agent' else 'Recent Quotations' }}</h3>
+                    <a href="{{ url_for('quotations') }}" class="panel-link">See all</a>
+                </div>
+                <table class="data-table">
+                    <thead><tr><th>Reference</th><th>Client</th><th>Total</th><th>Status</th></tr></thead>
+                    <tbody>
+                    {% for q in recent_quotations %}
+                    <tr onclick="window.location='{{ url_for('quotation_detail', qid=q.quotation_id) }}'" style="cursor:pointer">
+                        <td class="mono">{{ q.reference }}</td>
+                        <td>{{ q.client.name }}</td>
+                        <td>{{ "{:,.0f}".format(q.total) }} MAD</td>
+                        <td><span class="badge badge-{{ q.status.lower() }}">{{ q.status }}</span></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" class="empty-row">No quotations yet</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="panel glass-panel">
+                <div class="panel-header">
+                    <h3>{{ 'My Recent Invoices' if role_dashboard.mode == 'sales_agent' else 'Recent Invoices' }}</h3>
+                    <a href="{{ url_for('invoices') }}" class="panel-link">See all</a>
+                </div>
+                <table class="data-table">
+                    <thead><tr><th>Reference</th><th>Total</th><th>Status</th></tr></thead>
+                    <tbody>
+                    {% for inv in recent_invoices %}
+                    <tr onclick="window.location='{{ url_for('invoice_detail', iid=inv.invoice_id) }}'" style="cursor:pointer">
+                        <td class="mono">{{ inv.reference }}</td>
+                        <td>{{ "{:,.0f}".format(inv.total) }} MAD</td>
+                        <td><span class="badge badge-{{ inv.status.lower() }}">{{ inv.status }}</span></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="3" class="empty-row">No invoices yet</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <aside class="dashboard-side">
+        <section class="insight-panel spotlight-panel">
+            <div class="spotlight-header">
+                <span class="spotlight-kicker">Today</span>
+                <h3>Operations Pulse</h3>
+            </div>
+            <div class="spotlight-metric">
+                <span>{{ 'My active quotations' if role_dashboard.mode == 'sales_agent' else 'Pending approvals' }}</span>
+                <strong>{{ role_dashboard.my_active_quotations if role_dashboard.mode == 'sales_agent' else chart_summary.approvals_open }}</strong>
+            </div>
+            <div class="spotlight-metric">
+                <span>{{ 'My orders' if role_dashboard.mode == 'sales_agent' else 'Open returns' }}</span>
+                <strong>{{ role_dashboard.my_total_orders if role_dashboard.mode == 'sales_agent' else chart_summary.returns_open }}</strong>
+            </div>
+            <div class="spotlight-metric">
+                <span>Unread notifications</span>
+                <strong>{{ chart_summary.notifications }}</strong>
+            </div>
+            {% if current_target %}
+            <div class="spotlight-metric">
+                <span>Target progress</span>
+                <strong>{{ role_dashboard.target_progress }}%</strong>
+            </div>
+            {% endif %}
+        </section>
+
+        <section class="insight-panel mini-panel">
+            <div class="panel-header panel-header-tight">
+                <div>
+                    <h3>Quick Access</h3>
+                    <p class="panel-mini">Jump into high-value workflows</p>
+                </div>
+            </div>
+            <div class="quick-links">
+                <a href="{{ url_for('quotation_new') }}">New quotation</a>
+                <a href="{{ url_for('notifications') }}">Open notifications</a>
+                <a href="{{ url_for('stock_movements') }}">Review stock history</a>
+                {% if role_dashboard.mode != 'sales_agent' %}
+                <a href="{{ url_for('purchase_order_new') }}">New purchase order</a>
+                {% endif %}
+                {% if session.user_role in ['Manager', 'Admin'] %}
+                <a href="{{ url_for('monthly_targets') }}">Set monthly target</a>
+                {% endif %}
+                {% if session.user_role in ['Accountant', 'Admin', 'Manager'] %}
+                <a href="{{ url_for('vat_report') }}">Review VAT report</a>
+                {% endif %}
+            </div>
+        </section>
+
+        {% if role_dashboard.mode == 'sales_agent' %}
+        <section class="insight-panel mini-panel">
+            <div class="panel-header panel-header-tight">
+                <div>
+                    <h3>My Performance</h3>
+                    <p class="panel-mini">Personal KPIs for the current month</p>
+                </div>
+            </div>
+            <div class="spotlight-metric">
+                <span>My monthly revenue</span>
+                <strong>{{ "{:,.0f}".format(role_dashboard.my_month_revenue) }} MAD</strong>
+            </div>
+            <div class="spotlight-metric">
+                <span>My active quotations</span>
+                <strong>{{ role_dashboard.my_active_quotations }}</strong>
+            </div>
+            <div class="spotlight-metric">
+                <span>My conversion rate</span>
+                <strong>{{ role_dashboard.my_conversion_rate }}%</strong>
+            </div>
+        </section>
+
+        <section class="insight-panel mini-panel">
+            <div class="panel-header panel-header-tight">
+                <div>
+                    <h3>My Notifications</h3>
+                    <p class="panel-mini">Latest updates assigned to you</p>
+                </div>
+            </div>
+            <div class="mini-activity-list">
+                {% for item in role_dashboard.my_notifications %}
+                <a class="mini-activity-item" href="{{ item.link or url_for('notifications') }}">
+                    <strong>{{ item.message }}</strong>
+                    <span>{{ item.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                </a>
+                {% else %}
+                <div class="empty-inline">No notifications yet.</div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+    </aside>
+</div>
+{% endblock %}

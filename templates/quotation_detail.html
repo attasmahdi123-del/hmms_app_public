@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}{{ quotation.reference }}{% endblock %}
+{% block breadcrumb %}{{ quotation.reference }}{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+    <div>
+        <h1 class="page-title mono">{{ quotation.reference }}</h1>
+        <p class="page-sub">{{ quotation.client.name }} · {{ quotation.created_at.strftime('%B %d, %Y') }}</p>
+    </div>
+    <div class="btn-group">
+        <a href="{{ url_for('quotation_pdf', qid=quotation.quotation_id) }}" class="btn btn-secondary">Export PDF</a>
+        {% if quotation.can_send() %}
+        <form method="POST" action="{{ url_for('quotation_send', qid=quotation.quotation_id) }}">
+            <button type="submit" class="btn btn-secondary">Send Quotation</button>
+        </form>
+        {% endif %}
+        {% if quotation.can_confirm() %}
+        <form method="POST" action="{{ url_for('quotation_confirm', qid=quotation.quotation_id) }}">
+            <button type="submit" class="btn btn-primary">Confirm to Order</button>
+        </form>
+        {% endif %}
+        {% if quotation.can_cancel() %}
+        <form method="POST" action="{{ url_for('quotation_cancel', qid=quotation.quotation_id) }}">
+            <button type="submit" class="btn btn-danger" onclick="return confirm('Cancel this quotation?')">Cancel</button>
+        </form>
+        {% endif %}
+        {% if quotation.order %}
+        <a href="{{ url_for('order_detail', oid=quotation.order.order_id) }}" class="btn btn-secondary">View Order</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="status-bar">
+    {% for s in ['Draft', 'Sent', 'Confirmed', 'Expired', 'Cancelled'] %}
+    <div class="status-step {% if quotation.status == s %}current{% elif quotation.status in ['Sent', 'Confirmed', 'Expired', 'Cancelled'] and s == 'Draft' %}done{% elif quotation.status in ['Confirmed', 'Expired', 'Cancelled'] and s == 'Sent' %}done{% endif %}">{{ s }}</div>
+    {% endfor %}
+</div>
+
+<div class="detail-grid">
+    <div class="panel">
+        <div class="panel-header"><h3>Quotation Info</h3></div>
+        <div class="info-list">
+            <div class="info-row"><span class="info-label">Reference</span><span class="mono">{{ quotation.reference }}</span></div>
+            <div class="info-row"><span class="info-label">Client</span><a href="{{ url_for('client_detail', cid=quotation.client.client_id) }}" class="table-link">{{ quotation.client.name }}</a></div>
+            <div class="info-row"><span class="info-label">Status</span><span class="badge badge-{{ quotation.status.lower() }}">{{ quotation.status }}</span></div>
+            <div class="info-row"><span class="info-label">Created</span><span>{{ quotation.created_at.strftime('%B %d, %Y') }}</span></div>
+            <div class="info-row"><span class="info-label">Expiry</span><span>{{ quotation.expiry_date.strftime('%B %d, %Y') if quotation.expiry_date else 'Not set' }}</span></div>
+            <div class="info-row"><span class="info-label">Promo Code</span><span>{{ quotation.promo_code or 'None' }}</span></div>
+            <div class="info-row"><span class="info-label">Discount</span><span>{{ "{:,.0f}".format(quotation.discount_amount or 0) }} MAD</span></div>
+            <div class="info-row"><span class="info-label">VAT</span><span>{{ "{:,.0f}".format(quotation.tax_amount or 0) }} MAD</span></div>
+            {% if quotation.notes %}<div class="info-row"><span class="info-label">Notes</span><span>{{ quotation.notes }}</span></div>{% endif %}
+        </div>
+    </div>
+    <div class="panel">
+        <div class="panel-header"><h3>Order Lines</h3></div>
+        <table class="data-table">
+            <thead><tr><th>Product</th><th>Qty</th><th>Unit Price</th><th>VAT</th><th>Subtotal</th></tr></thead>
+            <tbody>
+            {% for line in quotation.lines %}
+            <tr>
+                <td>{{ line.product.name }}</td>
+                <td>{{ line.quantity }}</td>
+                <td>{{ "{:,.0f}".format(line.unit_price) }} MAD</td>
+                <td>{{ line.tax_rate|round(0)|int }}%</td>
+                <td><strong>{{ "{:,.0f}".format(line.subtotal) }} MAD</strong></td>
+            </tr>
+            {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr><td colspan="4"><strong>Tax Amount</strong></td><td><strong>{{ "{:,.0f}".format(quotation.tax_amount or 0) }} MAD</strong></td></tr>
+                <tr><td colspan="4"><strong>Discount</strong></td><td><strong>{{ "{:,.0f}".format(quotation.discount_amount or 0) }} MAD</strong></td></tr>
+                <tr class="total-row">
+                    <td colspan="4"><strong>Total</strong></td>
+                    <td><strong>{{ "{:,.0f}".format(quotation.total) }} MAD</strong></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+{% endblock %}

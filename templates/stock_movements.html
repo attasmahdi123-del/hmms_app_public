@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Stock History{% endblock %}
+{% block breadcrumb %}Stock History{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+    <div>
+        <h1 class="page-title">Stock History</h1>
+        <p class="page-sub">{{ movements|length }} movement{{ 's' if movements|length != 1 }}</p>
+    </div>
+    {% if session.user_role == 'Admin' %}
+    <a href="{{ url_for('stock_adjustment') }}" class="btn btn-primary">Manual Adjustment</a>
+    {% endif %}
+</div>
+
+<div class="filter-bar">
+    <form method="GET" class="filter-form">
+        <select name="product_id" class="filter-select">
+            <option value="">All products</option>
+            {% for product in products %}
+            <option value="{{ product.product_id }}" {% if selected_product == product.product_id|string %}selected{% endif %}>{{ product.name }}</option>
+            {% endfor %}
+        </select>
+        <select name="type" class="filter-select">
+            <option value="">All types</option>
+            {% for movement_type in ['IN', 'OUT', 'RETURN_IN', 'RETURN_OUT', 'ADJUSTMENT'] %}
+            <option value="{{ movement_type }}" {% if selected_type == movement_type %}selected{% endif %}>{{ movement_type }}</option>
+            {% endfor %}
+        </select>
+        <input type="date" name="date_from" value="{{ date_from }}" class="filter-select">
+        <input type="date" name="date_to" value="{{ date_to }}" class="filter-select">
+        <button type="submit" class="btn btn-secondary">Filter</button>
+    </form>
+</div>
+
+<div class="kpi-grid stock-summary-grid">
+    <div class="kpi-card kpi-blue">
+        <div class="kpi-top"><span class="kpi-label">Stock IN</span></div>
+        <div class="kpi-value">{{ movement_summary['IN'] }}</div>
+    </div>
+    <div class="kpi-card kpi-red">
+        <div class="kpi-top"><span class="kpi-label">Stock OUT</span></div>
+        <div class="kpi-value">{{ movement_summary['OUT'] }}</div>
+    </div>
+    <div class="kpi-card kpi-green">
+        <div class="kpi-top"><span class="kpi-label">Return IN</span></div>
+        <div class="kpi-value">{{ movement_summary['RETURN_IN'] }}</div>
+    </div>
+    <div class="kpi-card kpi-amber">
+        <div class="kpi-top"><span class="kpi-label">Return OUT</span></div>
+        <div class="kpi-value">{{ movement_summary['RETURN_OUT'] }}</div>
+    </div>
+    <div class="kpi-card kpi-purple">
+        <div class="kpi-top"><span class="kpi-label">Adjustments</span></div>
+        <div class="kpi-value">{{ movement_summary['ADJUSTMENT'] }}</div>
+    </div>
+</div>
+
+<div class="panel">
+    <table class="data-table">
+        <thead><tr><th>Date</th><th>Product</th><th>Type</th><th>Qty</th><th>Reference</th><th>Notes</th></tr></thead>
+        <tbody>
+        {% for movement in movements %}
+        <tr>
+            <td>{{ movement.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td>{{ movement.product.name }}</td>
+            <td><span class="badge badge-{{ movement.movement_type.lower().replace('_','-') }}">{{ movement.movement_type }}</span></td>
+            <td>{{ movement.quantity }}</td>
+            <td class="mono">{{ movement.reference }}</td>
+            <td>{{ movement.notes or '—' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="empty-row">No stock movements recorded</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
